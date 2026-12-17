@@ -1,149 +1,178 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { ChevronDown, Search, X } from "lucide-react";
 
 import { Checkbox } from "@/components/ui/checkbox";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { CategoryFilter } from "@/components/catalog/category-filter";
-import type { CatalogFilters } from "@/lib/validators/listing";
+import type { CatalogFilters as Filters } from "@/lib/validators/listing";
 import type { ListingCategoryRead } from "@/types/listing";
+import { services } from "./catalog-params";
 
 interface CatalogFiltersProps {
-  filters: CatalogFilters;
+  filters: Filters;
   categories: ListingCategoryRead[];
-  onChange: (filters: Partial<CatalogFilters>) => void;
-  onClear: () => void;
-  hasActiveFilters: boolean;
-  hideCategories?: boolean;
+  onChange: (filters: Partial<Filters>) => void;
+  categoriesError: boolean;
+  retry: () => void;
 }
 
-const SERVICE_FLAGS = [
-  { key: "delivery", labelKey: "catalog.delivery" },
-  { key: "with_operator", labelKey: "catalog.withOperator" },
-  { key: "on_owner_site", labelKey: "catalog.onOwnerSite" },
-  { key: "installation", labelKey: "catalog.installation" },
-  { key: "setup", labelKey: "catalog.setup" },
-] as const;
+const field =
+  "w-full min-w-0 rounded-lg border border-input px-3 py-2.5 text-base placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary md:text-sm";
+const option = "flex cursor-pointer items-center gap-2.5 py-2 text-sm hover:text-primary";
+const title = "mb-3 text-[15px] font-semibold";
 
 export function CatalogFilters({
   filters,
   categories,
   onChange,
-  onClear,
-  hasActiveFilters,
-  hideCategories,
+  categoriesError,
+  retry,
 }: CatalogFiltersProps) {
   const t = useTranslations();
+  const [term, setTerm] = useState("");
+  const [expanded, setExpanded] = useState(false);
+  const selected = filters.category_ids ?? [];
+  const match = term.trim().toLowerCase();
+  const visible = categories.filter((category, index) =>
+    match
+      ? category.name.toLowerCase().includes(match)
+      : expanded || index < 5 || selected.includes(category.id),
+  );
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* Categories */}
-      {!hideCategories && (
-        <div>
-          <p className="mb-2 text-sm font-medium">{t("catalog.categories")}</p>
-          <CategoryFilter
-            categories={categories}
-            selected={filters.category_ids ?? []}
-            onChange={(ids) => onChange({ category_ids: ids.length > 0 ? ids : undefined })}
-          />
-        </div>
-      )}
-
-      {/* Price range */}
-      <div>
-        <p className="mb-2 text-sm font-medium">{t("catalog.priceRange")}</p>
-        <div className="flex items-center gap-2">
-          <Input
-            type="number"
-            min={0}
-            placeholder={t("catalog.priceMin")}
-            value={filters.price_min ?? ""}
-            onChange={(e) =>
-              onChange({
-                price_min: e.target.value ? Number(e.target.value) : undefined,
-              })
-            }
-          />
-          <span className="text-muted-foreground">—</span>
-          <Input
-            type="number"
-            min={0}
-            placeholder={t("catalog.priceMax")}
-            value={filters.price_max ?? ""}
-            onChange={(e) =>
-              onChange({
-                price_max: e.target.value ? Number(e.target.value) : undefined,
-              })
-            }
-          />
-        </div>
-      </div>
-
-      {/* Service flags */}
-      <div>
-        <p className="mb-2 text-sm font-medium">{t("catalog.services")}</p>
-        <div className="flex flex-col gap-2">
-          {SERVICE_FLAGS.map(({ key, labelKey }) => (
-            <label key={key} className="flex cursor-pointer items-center gap-2">
-              <Checkbox
-                checked={filters[key] === true}
-                onCheckedChange={(checked) =>
-                  onChange({ [key]: checked === true ? true : undefined })
+    <div className="divide-y">
+      <fieldset className="min-w-0 pb-5">
+        <legend className={title}>{t("catalog.categories")}</legend>
+        {categoriesError ? (
+          <div className="text-sm" role="alert">
+            {t("market.categoriesFailed")}{" "}
+            <button onClick={retry} className="text-primary">
+              {t("common.retry")}
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="relative mb-2">
+              <Search
+                size={16}
+                className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
+              />
+              <input
+                type="search"
+                className={`${field} pl-9`}
+                value={term}
+                onChange={(e) => setTerm(e.target.value)}
+                placeholder={t("market.categories")}
+                aria-label={t("market.categories")}
+              />
+            </div>
+            <div className="max-h-80 overflow-y-auto">
+              {visible.map(({ id, name }) => (
+                <label key={id} className={option}>
+                  <Checkbox
+                    checked={selected.includes(id)}
+                    onCheckedChange={(checked) => {
+                      const next = checked ? [...selected, id] : selected.filter((item) => item !== id);
+                      onChange({ category_ids: next.length ? next : undefined });
+                    }}
+                  />
+                  <span className="wrap-anywhere">{name}</span>
+                </label>
+              ))}
+              {!visible.length && match && (
+                <p className="text-sm text-muted-foreground">{t("market.none")}</p>
+              )}
+            </div>
+            {!match && categories.length > 5 && (
+              <button
+                type="button"
+                aria-expanded={expanded}
+                onClick={() => setExpanded(!expanded)}
+                className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary"
+              >
+                {expanded ? t("market.less") : t("market.allCategories", { count: categories.length })}
+                <ChevronDown size={16} className={expanded ? "rotate-180" : ""} />
+              </button>
+            )}
+          </>
+        )}
+      </fieldset>
+      <div className="py-5">
+        <h3 className={title}>{t("market.price")}</h3>
+        <div className="flex items-center gap-3">
+          {(["price_min", "price_max"] as const).map((key) => {
+            const label = t(key === "price_min" ? "catalog.priceMin" : "catalog.priceMax");
+            return (
+              <input
+                key={key}
+                type="number"
+                inputMode="numeric"
+                min={0}
+                step="any"
+                placeholder={label}
+                aria-label={`${t("market.price")} ${label}`}
+                value={filters[key] ?? ""}
+                className={field}
+                onChange={(e) =>
+                  onChange({ [key]: e.target.value ? Math.max(0, e.target.valueAsNumber) : undefined })
                 }
               />
-              <span className="text-sm">{t(labelKey)}</span>
-            </label>
-          ))}
+            );
+          })}
         </div>
       </div>
-
-      {/* Sort */}
-      <div>
-        <p className="mb-2 text-sm font-medium">{t("catalog.sort.label")}</p>
-        {(() => {
-          const sortOptions = [
-            { value: "-updated_at", label: t("catalog.sort.newest") },
-            { value: "price", label: t("catalog.sort.priceAsc") },
-            { value: "-price", label: t("catalog.sort.priceDesc") },
-          ] as const;
-          const currentSort = filters.order_by ?? "-updated_at";
-          const currentLabel = sortOptions.find((o) => o.value === currentSort)?.label ?? currentSort;
-          return (
-            <Select
-              value={currentSort}
-              onValueChange={(value) =>
-                onChange({ order_by: value as CatalogFilters["order_by"] })
-              }
-            >
-              <SelectTrigger className="w-full">
-                <span suppressHydrationWarning>{currentLabel}</span>
-              </SelectTrigger>
-              <SelectContent>
-                {sortOptions.map((opt) => (
-                  <SelectItem key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          );
-        })()}
+      <div className="pt-5">
+        <h3 className="mb-1 text-[15px] font-semibold">{t("catalog.services")}</h3>
+        {services.map(([key, message]) => (
+          <label key={key} className={option}>
+            <Checkbox
+              checked={!!filters[key]}
+              onCheckedChange={(checked) => onChange({ [key]: checked || undefined })}
+            />
+            {t(message)}
+          </label>
+        ))}
       </div>
+    </div>
+  );
+}
 
-      {/* Clear filters */}
-      {hasActiveFilters && (
-        <Button variant="outline" size="sm" onClick={onClear}>
-          {t("common.clearFilters")}
-        </Button>
-      )}
+export function ActiveFilters({
+  filters,
+  categories,
+  onChange,
+}: Pick<CatalogFiltersProps, "filters" | "categories" | "onChange">) {
+  const t = useTranslations();
+  const ids = filters.category_ids ?? [];
+  const tags: { label: string; remove: Partial<Filters> }[] = [];
+  for (const category of categories) {
+    if (ids.includes(category.id)) {
+      tags.push({ label: category.name, remove: { category_ids: ids.filter((id) => id !== category.id) } });
+    }
+  }
+  for (const key of ["price_min", "price_max"] as const) {
+    if (filters[key] !== undefined) {
+      const label = t(key === "price_min" ? "catalog.priceMin" : "catalog.priceMax");
+      tags.push({ label: `${label} ${filters[key]} ₽`, remove: { [key]: undefined } });
+    }
+  }
+  for (const [key, label] of services) {
+    if (filters[key]) tags.push({ label: t(label), remove: { [key]: undefined } });
+  }
+  if (!tags.length) return null;
+  return (
+    <div className="mb-5 flex flex-wrap gap-2">
+      {tags.map(({ label, remove }) => (
+        <button
+          key={label}
+          onClick={() => onChange(remove)}
+          aria-label={`${t("market.clear")} ${label}`}
+          className="flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-2 text-left text-[13px] font-medium text-primary hover:bg-primary/15"
+        >
+          {label} <X size={15} className="shrink-0" />
+        </button>
+      ))}
     </div>
   );
 }

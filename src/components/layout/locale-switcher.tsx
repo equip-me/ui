@@ -13,7 +13,7 @@ export function LocaleSwitcher() {
     // pathname includes the locale prefix, e.g. /ru/catalog
     const segments = pathname.split("/");
     segments[1] = nextLocale;
-    router.push(segments.join("/"));
+    router.push(segments.join("/") + window.location.search + window.location.hash);
   }
 
   return (

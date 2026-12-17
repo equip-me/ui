@@ -1,236 +1,229 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { SlidersHorizontal } from "lucide-react";
+import {
+  ArrowDownUp,
+  ChevronDown,
+  ChevronRight,
+  LayoutGrid,
+  List,
+  Search,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 
 import { listingsApi } from "@/lib/api/listings";
-import { catalogFiltersSchema } from "@/lib/validators/listing";
 import type { CatalogFilters } from "@/lib/validators/listing";
-import { SearchBar } from "@/components/catalog/search-bar";
-import { CatalogFilters as CatalogFiltersPanel } from "@/components/catalog/catalog-filters";
-import { CategoryFilter } from "@/components/catalog/category-filter";
-import { ListingGrid } from "@/components/catalog/listing-grid";
+import { ActiveFilters, CatalogFilters as FilterPanel } from "@/components/catalog/catalog-filters";
+import { filterQuery, readFilters, requestParams } from "@/components/catalog/catalog-params";
+import { EquipmentGrid, GridSkeleton } from "@/components/catalog/equipment-grid";
 import { CursorPagination } from "@/components/shared/cursor-pagination";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import type { ListingRead } from "@/types/listing";
 
-function hasActiveFilters(filters: CatalogFilters): boolean {
-  return Object.values(filters).some((v) => v !== undefined && v !== "");
+function updateFilters(partial: Partial<CatalogFilters> | null) {
+  // Merge against the current URL even when multiple controls change before a render.
+  const current = readFilters(new URLSearchParams(window.location.search));
+  const query = partial ? filterQuery({ ...current, ...partial }) : "";
+  if (window.scrollY > 160) window.scrollTo(0, 0);
+  window.history.replaceState(null, "", window.location.pathname + (query ? "?" + query : ""));
 }
 
-function SkeletonGrid() {
+function Results({ filters, rows }: { filters: CatalogFilters; rows: boolean }) {
+  const t = useTranslations();
+  const [applied, setApplied] = useState(filters);
+  useEffect(() => {
+    const timer = setTimeout(() => setApplied(filters), 250);
+    return () => clearTimeout(timer);
+  }, [filters]);
+
+  const params = { ...requestParams(applied), limit: 18 };
+  const query = useInfiniteQuery({
+    queryKey: ["listings", params],
+    queryFn: ({ pageParam }) => listingsApi.list({ ...params, cursor: pageParam }),
+    initialPageParam: null as string | null,
+    getNextPageParam: (lastPage) => (lastPage.has_more ? lastPage.next_cursor : undefined),
+  });
+  const listings = query.data?.pages.flatMap((page) => page.items) ?? [];
+
+  if (query.isLoading) return <GridSkeleton rows={rows} />;
+  if (query.isError && !query.data) {
+    return (
+      <EmptyState
+        message={t("market.failed")}
+        ctaLabel={t("common.retry")}
+        onCtaClick={() => query.refetch()}
+      />
+    );
+  }
+  if (!listings.length) {
+    return (
+      <div role="status" className="rounded-xl bg-muted px-5 text-center wrap-anywhere">
+        <EmptyState
+          message={
+            applied.search ? t("catalog.noResultsSearch", { query: applied.search }) : t("catalog.noResults")
+          }
+          ctaLabel={filterQuery(applied) ? t("common.clearFilters") : undefined}
+          onCtaClick={() => updateFilters(null)}
+        />
+      </div>
+    );
+  }
   return (
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {Array.from({ length: 6 }).map((_, i) => (
-        <div key={i} className="flex flex-col gap-2">
-          <Skeleton className="aspect-[4/3] w-full rounded-xl" />
-          <Skeleton className="h-4 w-1/3" />
-          <Skeleton className="h-4 w-2/3" />
-          <Skeleton className="h-4 w-1/4" />
-        </div>
-      ))}
-    </div>
+    <>
+      <EquipmentGrid listings={listings} rows={rows} />
+      {query.isFetchNextPageError ? (
+        <EmptyState
+          message={t("market.failed")}
+          ctaLabel={t("common.retry")}
+          onCtaClick={() => query.fetchNextPage()}
+        />
+      ) : (
+        <CursorPagination
+          hasMore={query.hasNextPage}
+          isLoading={query.isFetchingNextPage}
+          onLoadMore={query.fetchNextPage}
+        />
+      )}
+    </>
   );
 }
 
 export default function CatalogPage() {
   const t = useTranslations();
-  const router = useRouter();
-  const pathname = usePathname();
   const searchParams = useSearchParams();
-
-  // Parse filters from URL search params
-  const parsedFilters = useMemo<CatalogFilters>(() => {
-    const raw: Record<string, unknown> = {};
-    if (searchParams.get("search")) raw.search = searchParams.get("search");
-    const categoryIds = searchParams.getAll("category_id");
-    if (categoryIds.length) raw.category_ids = categoryIds;
-    if (searchParams.get("price_min")) raw.price_min = searchParams.get("price_min");
-    if (searchParams.get("price_max")) raw.price_max = searchParams.get("price_max");
-    if (searchParams.get("delivery") === "true") raw.delivery = true;
-    if (searchParams.get("with_operator") === "true") raw.with_operator = true;
-    if (searchParams.get("on_owner_site") === "true") raw.on_owner_site = true;
-    if (searchParams.get("installation") === "true") raw.installation = true;
-    if (searchParams.get("setup") === "true") raw.setup = true;
-    if (searchParams.get("order_by")) raw.order_by = searchParams.get("order_by");
-
-    const result = catalogFiltersSchema.safeParse(raw);
-    return result.success ? result.data : {};
-  }, [searchParams]);
-
-  const activeFilters = useMemo(() => hasActiveFilters(parsedFilters), [parsedFilters]);
-
-  const updateFilters = useCallback(
-    (partial: Partial<CatalogFilters>) => {
-      const next = { ...parsedFilters, ...partial };
-      const params = new URLSearchParams();
-      if (next.search) params.set("search", next.search);
-      if (next.category_ids?.length) {
-        for (const id of next.category_ids) params.append("category_id", id);
-      }
-      if (next.price_min !== undefined) params.set("price_min", String(next.price_min));
-      if (next.price_max !== undefined) params.set("price_max", String(next.price_max));
-      if (next.delivery) params.set("delivery", "true");
-      if (next.with_operator) params.set("with_operator", "true");
-      if (next.on_owner_site) params.set("on_owner_site", "true");
-      if (next.installation) params.set("installation", "true");
-      if (next.setup) params.set("setup", "true");
-      if (next.order_by) params.set("order_by", next.order_by);
-      const qs = params.toString();
-      router.replace(pathname + (qs ? "?" + qs : ""));
-    },
-    [parsedFilters, router, pathname]
-  );
-
-  const clearFilters = useCallback(() => {
-    router.replace(pathname);
-  }, [router, pathname]);
-
-  // Fetch categories
-  const { data: categories = [] } = useQuery({
+  const filters = useMemo(() => readFilters(searchParams), [searchParams]);
+  const [rows, setRows] = useState(false);
+  const categories = useQuery({
     queryKey: ["categories"],
     queryFn: () => listingsApi.categories(),
     staleTime: 5 * 60 * 1000,
   });
 
-  // Build query params from filters
-  const queryParams = useMemo(() => {
-    const params: Record<string, string | string[] | number | boolean | null | undefined> = {
-      limit: 18,
-    };
-    if (parsedFilters.search) params.search = parsedFilters.search;
-    if (parsedFilters.category_ids?.length) params.category_id = parsedFilters.category_ids;
-    if (parsedFilters.price_min !== undefined) params.price_min = parsedFilters.price_min;
-    if (parsedFilters.price_max !== undefined) params.price_max = parsedFilters.price_max;
-    if (parsedFilters.delivery) params.delivery = true;
-    if (parsedFilters.with_operator) params.with_operator = true;
-    if (parsedFilters.on_owner_site) params.on_owner_site = true;
-    if (parsedFilters.installation) params.installation = true;
-    if (parsedFilters.setup) params.setup = true;
-    if (parsedFilters.order_by) params.order_by = parsedFilters.order_by;
-    return params;
-  }, [parsedFilters]);
-
-  // Fetch listings with infinite query — key depends on URL-derived filters
-  const {
-    data,
-    isLoading,
-    isFetchingNextPage,
-    hasNextPage,
-    fetchNextPage,
-  } = useInfiniteQuery({
-    queryKey: ["listings", queryParams],
-    queryFn: ({ pageParam }) =>
-      listingsApi.list({
-        ...queryParams,
-        cursor: pageParam as string | null | undefined,
-      }),
-    initialPageParam: null as string | null,
-    getNextPageParam: (lastPage) =>
-      lastPage.has_more ? lastPage.next_cursor : undefined,
-  });
-
-  const listings = useMemo<ListingRead[]>(
-    () => data?.pages.flatMap((p) => p.items) ?? [],
-    [data]
-  );
-
-  const filtersPanel = (hideCategories?: boolean) => (
-    <CatalogFiltersPanel
-      filters={parsedFilters}
-      categories={categories}
+  const panel = (
+    <FilterPanel
+      filters={filters}
+      categories={categories.data ?? []}
+      categoriesError={categories.isError}
+      retry={() => categories.refetch()}
       onChange={updateFilters}
-      onClear={clearFilters}
-      hasActiveFilters={activeFilters}
-      hideCategories={hideCategories}
     />
   );
-
+  const reset = Object.keys(filters).length > 0 && (
+    <button onClick={() => updateFilters(null)} className="text-sm font-medium text-primary hover:underline">
+      {t("market.reset")}
+    </button>
+  );
+  const count =
+    (filters.category_ids?.length ?? 0) +
+    Object.keys(filters).filter((key) => !["search", "order_by", "category_ids"].includes(key)).length;
   return (
-    <div className="container mx-auto px-4 py-8">
-      {/* Page title */}
-      <h1 className="mb-6 text-2xl font-bold tracking-tight">
+    <div className="market-container pb-16">
+      <nav className="flex items-center gap-2 pt-6 text-[13px] text-muted-foreground">
+        <Link href="/" className="hover:text-primary">
+          {t("nav.home")}
+        </Link>
+        <ChevronRight size={14} />
+        <span aria-current="page">{t("nav.catalog")}</span>
+      </nav>
+      <h1 className="mt-3 mb-6 text-[28px] leading-tight font-semibold tracking-[-0.035em] sm:mb-8 sm:text-[36px]">
         {t("catalog.title")}
       </h1>
-
-      <div className="flex gap-8">
-        {/* Desktop sidebar */}
-        <aside className="hidden w-64 shrink-0 lg:block lg:sticky lg:top-[72px] lg:self-start">
-          {filtersPanel(true)}
-        </aside>
-
-        {/* Main content */}
-        <div className="flex-1 min-w-0">
-          {/* Search bar */}
-          <div className="mb-4">
-            <SearchBar
-              value={parsedFilters.search ?? ""}
-              onChange={(value) => updateFilters({ search: value || undefined })}
-            />
+      <div className="flex items-start gap-8">
+        <aside className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] w-[284px] shrink-0 overflow-y-auto rounded-xl border px-5 pb-4 lg:block">
+          <div className="mb-5 flex items-center gap-2.5 border-b py-5">
+            <SlidersHorizontal size={18} />
+            <h2 className="mr-auto text-lg font-semibold tracking-tight">{t("catalog.filters")}</h2>
+            {reset}
           </div>
-
-          {/* Category pills — desktop only, mobile uses filter sheet */}
-          {categories.length > 0 && (
-            <div className="mb-6 hidden sm:block">
-              <CategoryFilter
-                categories={categories}
-                selected={parsedFilters.category_ids ?? []}
-                onChange={(ids) => updateFilters({ category_ids: ids.length > 0 ? ids : undefined })}
+          {panel}
+        </aside>
+        <div className="min-w-0 flex-1">
+          <div className="mb-5 flex flex-wrap items-center gap-3">
+            <div
+              role="search"
+              className="flex h-12 w-full items-center gap-3 rounded-lg border border-input px-4 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary sm:w-auto sm:flex-1"
+            >
+              <Search size={20} className="shrink-0 text-muted-foreground" />
+              <input
+                type="text"
+                aria-label={t("common.search")}
+                placeholder={t("market.search")}
+                value={filters.search ?? ""}
+                className="h-full min-w-0 flex-1 text-base outline-none placeholder:text-muted-foreground md:text-[15px]"
+                onChange={(event) => updateFilters({ search: event.target.value || undefined })}
               />
+              {filters.search && (
+                <button aria-label={t("market.clear")} onClick={() => updateFilters({ search: undefined })}>
+                  <X size={18} />
+                </button>
+              )}
             </div>
-          )}
-
-          {/* Mobile filter button */}
-          <div className="mb-4 flex items-center justify-between lg:hidden">
             <Sheet>
-              <SheetTrigger render={<Button variant="outline" size="sm" />}>
-                <SlidersHorizontal className="mr-2 h-4 w-4" />
-                {t("catalog.filters")}
+              <SheetTrigger className="flex h-11 items-center gap-2 rounded-lg border border-input px-3 text-sm font-medium sm:h-12 lg:hidden">
+                <SlidersHorizontal size={16} /> {t("catalog.filters")} {count > 0 && `(${count})`}
               </SheetTrigger>
-              <SheetContent side="bottom" className="max-h-[80vh] overflow-y-auto p-4">
-                <SheetHeader>
+              <SheetContent side="bottom" className="market max-h-[90dvh] gap-0 rounded-t-2xl">
+                <SheetHeader className="flex-row items-center gap-5 border-b pr-14">
                   <SheetTitle>{t("catalog.filters")}</SheetTitle>
+                  {reset}
                 </SheetHeader>
-                <div className="mt-4">{filtersPanel()}</div>
+                <div className="overflow-y-auto p-5">{panel}</div>
+                <div className="border-t p-4">
+                  <SheetClose className="h-12 w-full rounded-lg bg-primary font-semibold text-primary-foreground">
+                    {t("market.results")}
+                  </SheetClose>
+                </div>
               </SheetContent>
             </Sheet>
-          </div>
-
-          {/* Listings */}
-          {isLoading ? (
-            <SkeletonGrid />
-          ) : listings.length === 0 ? (
-            <EmptyState
-              message={
-                parsedFilters.search
-                  ? t("catalog.noResultsSearch", { query: parsedFilters.search })
-                  : t("catalog.noResults")
-              }
-              ctaLabel={activeFilters ? t("common.clearFilters") : undefined}
-              onCtaClick={activeFilters ? clearFilters : undefined}
-            />
-          ) : (
-            <>
-              <ListingGrid listings={listings} />
-              <CursorPagination
-                hasMore={hasNextPage ?? false}
-                isLoading={isFetchingNextPage}
-                onLoadMore={fetchNextPage}
+            <div className="relative min-w-0 flex-1 sm:flex-none">
+              <ArrowDownUp
+                size={17}
+                className="pointer-events-none absolute top-1/2 left-3.5 hidden -translate-y-1/2 sm:block"
               />
-            </>
-          )}
+              <select
+                aria-label={t("catalog.sort.label")}
+                className="h-11 w-full appearance-none truncate rounded-lg border border-input bg-background pr-8 pl-3 text-sm font-medium sm:h-12 sm:w-[218px] sm:pl-10"
+                value={filters.order_by ?? "-updated_at"}
+                onChange={(e) => updateFilters({ order_by: e.target.value as CatalogFilters["order_by"] })}
+              >
+                <option value="-updated_at">{t("catalog.sort.newest")}</option>
+                <option value="price">{t("catalog.sort.priceAsc")}</option>
+                <option value="-price">{t("catalog.sort.priceDesc")}</option>
+              </select>
+              <ChevronDown
+                size={16}
+                className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground"
+              />
+            </div>
+            <div className="hidden h-12 rounded-lg border border-input p-1 text-muted-foreground md:flex">
+              {[LayoutGrid, List].map((Icon, index) => (
+                <button
+                  key={index}
+                  type="button"
+                  aria-pressed={rows === (index === 1)}
+                  aria-label={t(index ? "market.list" : "market.grid")}
+                  onClick={() => setRows(index === 1)}
+                  className="grid w-10 place-items-center rounded-md hover:text-primary aria-pressed:bg-primary/10 aria-pressed:text-primary"
+                >
+                  <Icon size={19} />
+                </button>
+              ))}
+            </div>
+          </div>
+          <ActiveFilters filters={filters} categories={categories.data ?? []} onChange={updateFilters} />
+          <Results filters={filters} rows={rows} />
         </div>
       </div>
     </div>

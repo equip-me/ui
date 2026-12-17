@@ -1,0 +1,129 @@
+.market {
+  --background: #fff;
+  --foreground: #131d30;
+  --primary: #1955df;
+  --primary-foreground: white;
+  --muted: #f3f6fa;
+  --muted-foreground: #59677c;
+  --border: #dfe5ed;
+  --input: #cbd4e0;
+  --ring: var(--primary);
+  color: var(--foreground);
+  background-color: var(--background);
+}
+.dark .market {
+  --background: #101621;
+  --foreground: #f4f7fd;
+  --primary: #91b7ff;
+  --primary-foreground: #0d1c38;
+  --muted: #1c2535;
+  --muted-foreground: #a5b4ca;
+  --border: #2c394d;
+  --input: #495971;
+  color-scheme: dark;
+}
+.market-container {
+  width: min(100% - 2rem, 1248px);
+  margin-inline: auto;
+}
+@media (min-width: 640px) {
+  .market-container {
+    width: min(100% - 4rem, 1248px);
+  }
+}
+.market :is(button, select):enabled {
+  cursor: pointer;
+}
+.market :is(a, button, select):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.market-hero {
+  --sky: #edf1f7;
+  --fade: transparent, black 37%;
+  --edge: black 100%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--sky);
+  padding-block: clamp(3rem, 5vw, 5rem);
+}
+.market-hero > img {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  right: max(0px, 50% - 780px);
+  mask-image: linear-gradient(to right, var(--fade), var(--edge));
+}
+.market-hero form,
+.market-hero form + div {
+  width: min(49%, 590px);
+}
+.dark .market-hero {
+  --sky: #192437;
+  --fade: transparent 20%, #0003 34%, black 55%;
+}
+.dark .market-hero > img {
+  filter: brightness(0.75);
+}
+@media (min-width: 1561px) {
+  .market-hero {
+    --edge: black 96%, transparent;
+  }
+}
+@media (min-width: 768px) and (max-width: 1260px) {
+  .market-hero {
+    padding-block: 4.5vw;
+  }
+  .market-hero > img {
+    inset: auto -1% 0 auto;
+    width: 80%;
+    height: auto;
+    mask-image:
+      linear-gradient(to right, var(--fade), var(--edge)), linear-gradient(to bottom, transparent, black 8%);
+    mask-composite: intersect;
+  }
+}
+@media (min-width: 768px) and (max-width: 980px) {
+  .market-hero {
+    padding-block: 2.25rem;
+  }
+  .market-hero form {
+    height: 52px;
+    padding-left: 0.75rem;
+    gap: 0.625rem;
+    margin-top: 1.25rem;
+  }
+  .market-hero button {
+    padding-inline: 1rem;
+  }
+}
+@media (max-width: 767px) {
+  .market-hero {
+    padding-block: 2rem clamp(164px, 49vw, 270px);
+  }
+  .market-hero > img {
+    inset: auto 0 0 auto;
+    height: clamp(155px, 46vw, 255px);
+    mask-image: linear-gradient(to bottom, transparent, black 10%);
+  }
+  .market-hero form {
+    width: 100%;
+  }
+  .market-hero input::placeholder {
+    font-size: 14px;
+  }
+}
+@media (max-width: 375px) {
+  .market-hero form {
+    gap: 0.5rem;
+    padding-left: 0.625rem;
+  }
+  .market-hero button {
+    padding-inline: 0.75rem;
+  }
+}

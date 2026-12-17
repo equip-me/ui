@@ -1,26 +1,20 @@
+import { Brand } from "./brand";
 import Link from "next/link";
 import Image from "next/image";
 import { Mail, Phone, MapPin } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-export function Footer() {
+export function Footer({ market }: { market: boolean }) {
   const year = new Date().getFullYear();
   const t = useTranslations("footer");
 
   return (
     <footer className="border-t border-border bg-muted/50">
-      <div className="mx-auto max-w-7xl px-4 pt-12 pb-4 sm:px-6">
+      <div className={market ? "market-container pt-10 pb-6" : "mx-auto max-w-7xl px-4 pt-12 pb-4 sm:px-6"}>
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
           {/* Brand + FASIE */}
           <div className="flex flex-col gap-4">
-            <Link href="/" className="flex items-center gap-2">
-              <span className="flex size-7 items-center justify-center rounded bg-primary text-primary-foreground text-sm font-bold leading-none">
-                E
-              </span>
-              <span className="text-sm font-semibold tracking-tight text-foreground">
-                equip me
-              </span>
-            </Link>
+            <Brand market={market} />
             <p className="text-xs leading-relaxed text-muted-foreground">
               ООО &laquo;Цифровая платформа совместного использования активов&raquo;
             </p>
@@ -35,21 +29,21 @@ export function Footer() {
                 <Image
                   src="/partners/fsi.webp"
                   alt="Фонд содействия инновациям"
-                  width={28}
-                  height={28}
+                  width={605}
+                  height={413}
                   className="relative h-7 w-auto object-contain"
                 />
               </span>
               <p className="text-[11px] leading-tight text-muted-foreground">
-                Проект создан при поддержке<br />
-                Фонда содействия инновациям
+                {t("supported")}<br />
+                {t("fund")}
               </p>
             </a>
           </div>
 
           {/* Contacts */}
           <div className="flex flex-col gap-3">
-            <p className="text-sm font-semibold text-foreground">Контакты</p>
+            <p className="text-sm font-semibold text-foreground">{t("contacts")}</p>
             <a
               href="tel:+79773776695"
               className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
@@ -72,7 +66,7 @@ export function Footer() {
 
           {/* Legal */}
           <div className="flex flex-col gap-3">
-            <p className="text-sm font-semibold text-foreground">Реквизиты</p>
+            <p className="text-sm font-semibold text-foreground">{t("details")}</p>
             <div className="text-sm text-muted-foreground space-y-1">
               <p>ООО &laquo;ЦПСИА&raquo;</p>
               <p>ИНН: 7720876531</p>
@@ -82,7 +76,7 @@ export function Footer() {
 
         {/* Bottom bar */}
         <div className="mt-6 border-t border-border pt-4 text-center text-xs text-muted-foreground">
-          &copy; {year} Equip Me. Все права защищены.
+          &copy; {year} Equip Me. {t("rights")}
           {" · "}
           <Link href="/user-agreement" className="hover:text-foreground transition-colors">
             {t("userAgreement")}

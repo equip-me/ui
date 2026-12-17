@@ -23,6 +23,8 @@
     "you": "you"
   },
   "nav": {
+    "menu": "Open menu",
+    "close": "Close",
     "home": "Home",
     "catalog": "Catalog",
     "myOrders": "My Orders",
@@ -54,6 +56,11 @@
     "agreementRequired": "You must accept the user agreement"
   },
   "footer": {
+    "contacts": "Contacts",
+    "details": "Company details",
+    "rights": "All rights reserved.",
+    "supported": "With support from the",
+    "fund": "Foundation for Assistance to Innovations",
     "userAgreement": "User Agreement"
   },
   "userAgreement": {
@@ -100,23 +107,41 @@
       "wrongPassword": "Current password is incorrect"
     }
   },
+  "market": {
+    "homeSearch": "Find equipment",
+    "register": "Sign up",
+    "search": "Equipment name or model",
+    "find": "Search",
+    "daily": "/ day",
+    "price": "Daily rate, ₽",
+    "categories": "Find a category",
+    "allCategories": "All categories ({count})",
+    "less": "Show less",
+    "none": "Category not found",
+    "clear": "Clear",
+    "reset": "Reset",
+    "results": "Show listings",
+    "grid": "Grid",
+    "list": "List",
+    "failed": "Could not load listings",
+    "categoriesFailed": "Could not load categories",
+    "allOrgs": "All organizations",
+    "orgCount": "{count, plural, one {# listing} other {# listings}}",
+    "photos": "{count, plural, one {# photo} other {# photos}}"
+  },
   "home": {
     "hero": {
-      "title": "Rent equipment for any project",
-      "line1": "Rent equipment",
-      "line2": "for any project",
-      "subtitle": "Find and rent machinery and equipment from trusted organizations",
-      "cta": "Browse catalog",
-      "searchPlaceholder": "Search equipment..."
+      "line1": "Equipment rental",
+      "line2": "for businesses"
     },
-    "latestListings": "Latest equipment",
-    "exploreCatalog": "Explore the full catalog",
-    "topOrganizations": "Trusted organizations",
+    "latestListings": "Latest listings",
+    "exploreCatalog": "Full catalog",
+    "topOrganizations": "Organizations",
     "partners": "Partners",
-    "ctaRent": "Have equipment to rent?",
-    "ctaRentDesc": "Create an organization and start renting out your machinery",
-    "ctaSearch": "Looking for something specific?",
-    "ctaSearchDesc": "Browse the catalog and find the equipment you need"
+    "ctaRent": "Have equipment to rent out?",
+    "ctaRentDesc": "Add your organization to publish listings and receive rental requests.",
+    "ctaSearch": "Looking for equipment?",
+    "ctaSearchDesc": "Compare daily rates and rental terms in the catalog."
   },
   "catalog": {
     "title": "Equipment catalog",

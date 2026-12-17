@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
+import { usePathname } from "next/navigation";
+import { Brand } from "./brand";
 import Link from "next/link";
 import { useTranslations, useLocale } from "next-intl";
 import {
@@ -16,6 +18,7 @@ import { cn } from "@/lib/utils";
 import {
   Sheet,
   SheetTrigger,
+  SheetTitle,
   SheetContent,
   SheetClose,
 } from "@/components/ui/sheet";
@@ -25,19 +28,6 @@ import { NotificationBell } from "@/components/layout/notification-bell";
 import { UserMenu } from "@/components/layout/user-menu";
 import { JoinOrgDialog } from "@/components/org/join-org-dialog";
 
-function Logo() {
-  return (
-    <Link href="/" className="flex items-center gap-2">
-      <span className="flex size-7 items-center justify-center rounded bg-primary text-primary-foreground text-sm font-bold leading-none">
-        E
-      </span>
-      <span className="text-sm font-semibold tracking-tight text-foreground">
-        equip me
-      </span>
-    </Link>
-  );
-}
-
 const navLinks = [
   { href: "/", labelKey: "nav.home" as const },
   { href: "/listings", labelKey: "nav.catalog" as const },
@@ -45,24 +35,32 @@ const navLinks = [
   { href: "/orders", labelKey: "nav.orders" as const, authRequired: true },
 ] as const;
 
-export function PublicNavbar() {
+export function PublicNavbar({ market }: { market: boolean }) {
+  const pathname = usePathname();
+  const locale = useLocale();
   const t = useTranslations();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border bg-background">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
+      <div className={market
+        ? "market-container flex h-16 items-center justify-between lg:h-[76px]"
+        : "mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6"}>
         {/* Logo */}
-        <Logo />
+        <Brand market={market} />
 
         {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-6">
+        <nav className={market
+          ? "ml-12 mr-auto hidden h-full items-center gap-7 lg:flex xl:ml-20 xl:gap-9"
+          : "hidden items-center gap-6 md:flex"}>
           {navLinks.map(({ href, labelKey, ...rest }) => (
             <Link
               key={href}
               href={"authRequired" in rest && !isAuthenticated ? "/login" : href}
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+              aria-current={pathname === `/${locale}${href === "/" ? "" : href}` ? "page" : undefined}
+              className={market
+                ? "flex h-full items-center border-b-[3px] border-transparent pt-[3px] text-[15px] font-medium hover:text-primary aria-[current=page]:border-primary aria-[current=page]:text-primary"
+                : "text-sm text-muted-foreground hover:text-foreground transition-colors"}
             >
               {t(labelKey)}
             </Link>
@@ -70,7 +68,7 @@ export function PublicNavbar() {
         </nav>
 
         {/* Desktop right */}
-        <div className="hidden md:flex items-center gap-3">
+        <div className={cn("hidden items-center gap-3", market ? "lg:flex" : "md:flex")}>
           <LocaleSwitcher />
           <ThemeToggle />
           {isAuthenticated ? (
@@ -80,19 +78,20 @@ export function PublicNavbar() {
             </>
           ) : (
             <>
-              <Link href="/login" className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}>
+              <Link href="/login" className={cn(buttonVariants({ variant: "ghost", size: "sm" }), market && "h-10 px-3 text-sm")}>
                 {t("auth.login")}
               </Link>
-              <Link href="/register" className={cn(buttonVariants({ size: "sm" }), "bg-primary text-primary-foreground hover:bg-primary/90")}>
-                {t("auth.register")}
+              <Link href="/register" className={cn(buttonVariants({ size: "sm" }), "bg-primary text-primary-foreground hover:bg-primary/90", market && "h-10 px-5 text-sm")}>
+                {market ? t("market.register") : t("auth.register")}
               </Link>
             </>
           )}
         </div>
 
         {/* Mobile hamburger */}
-        <div className="flex md:hidden">
-          <MobileDrawer />
+        <div className={market ? "flex items-center gap-5 lg:hidden" : "flex md:hidden"}>
+          {market && !isAuthenticated && <Link href="/login" className="text-sm font-medium">{t("auth.login")}</Link>}
+          <MobileDrawer market={market} />
         </div>
       </div>
     </header>
@@ -102,7 +101,7 @@ export function PublicNavbar() {
 const navItemClass =
   "flex items-center gap-3 rounded-md px-3 py-2 text-sm text-foreground hover:bg-muted hover:text-foreground transition-colors";
 
-function MobileDrawer() {
+function MobileDrawer({ market }: { market: boolean }) {
   const t = useTranslations();
   const locale = useLocale();
   const [open, setOpen] = useState(false);
@@ -126,18 +125,19 @@ function MobileDrawer() {
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger
           className="inline-flex size-8 items-center justify-center rounded-lg hover:bg-muted transition-colors"
-          aria-label="Open menu"
+          aria-label={t("nav.menu")}
         >
           <Menu className="size-5" />
         </SheetTrigger>
-        <SheetContent side="right" showCloseButton={false} className="w-72 p-0">
+        <SheetContent side="right" showCloseButton={false} className={cn("w-72 p-0", market && "market")}>
+          <SheetTitle className="sr-only">{t("common.appName")}</SheetTitle>
           <div className="flex h-full flex-col">
             {/* Header */}
             <div className="flex items-center justify-between border-b border-border px-4 py-3">
-              <Logo />
+              <Brand market={market} />
               <SheetClose className="inline-flex size-8 items-center justify-center rounded-lg hover:bg-muted transition-colors">
                 <X className="size-4" />
-                <span className="sr-only">Close</span>
+                <span className="sr-only">{t("nav.close")}</span>
               </SheetClose>
             </div>
 
@@ -232,7 +232,7 @@ function MobileDrawer() {
                       onClick={close}
                       className={cn(buttonVariants({ size: "sm" }), "w-full bg-primary text-primary-foreground hover:bg-primary/90")}
                     >
-                      {t("auth.register")}
+                      {market ? t("market.register") : t("auth.register")}
                     </Link>
                   </div>
                 </>
