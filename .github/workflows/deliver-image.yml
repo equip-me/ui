@@ -1,0 +1,56 @@
+name: Deliver encrypted frontend image
+
+on:
+  workflow_dispatch:
+    inputs:
+      digest:
+        description: Frontend manifest digest from the release job (sha256:...)
+        required: true
+        type: string
+      recipient:
+        description: One-time public X.509 certificate in PEM format
+        required: true
+        type: string
+
+permissions:
+  packages: read
+
+jobs:
+  deliver:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Validate the public certificate and digest
+        shell: bash
+        env:
+          DIGEST: ${{ inputs.digest }}
+          RECIPIENT: ${{ inputs.recipient }}
+        run: |
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          printf '%s\n' "$RECIPIENT" | openssl x509 -out recipient.pem
+          openssl x509 -checkend 0 -in recipient.pem
+
+      - name: Pull the exact release and encrypt its Docker archive
+        shell: bash
+        env:
+          DIGEST: ${{ inputs.digest }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ref="ghcr.io/${GITHUB_REPOSITORY_OWNER}/equip-me-frontend@$DIGEST"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          docker pull --platform linux/amd64 "$ref"
+          id=$(docker image inspect "$ref" --format '{{.Id}}')
+          echo "Frontend image $id"
+          docker save "$id" | gzip -1 | openssl cms -encrypt -binary -stream \
+            -aes-256-cbc -outform DER -out frontend.cms recipient.pem
+          sha256sum frontend.cms
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-encrypted
+          path: frontend.cms
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error

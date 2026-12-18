@@ -49,3 +49,5 @@ One workflow, `.github/workflows/release.yml`, triggered manually from `main`:
 3. Creates a GitHub Release with notes auto-generated from commits since the previous tag.
 
 To cut a release: **Actions → release → Run workflow**. Keep commit messages in `feat: / fix: / chore:` form — that's what makes the generated release notes readable. The workflow uses the default `GITHUB_TOKEN` and the optional public `OPENREPLAY_PROJECT_KEY`. Pass `DADATA_API_KEY` to the frontend container at runtime for the server-side organization lookup. Keep it out of Docker build arguments and image layers.
+
+For hosts without GHCR credentials, use **Deliver encrypted frontend image** from main. Supply the release manifest digest and a fresh public RSA X.509 certificate. Keep the private key local. The job pulls the exact amd64 image, logs its image ID and encrypted file SHA-256, and retains only the encrypted archive for one day. Verify the checksum against the job log before decrypting with OpenSSL CMS. Load the decompressed Docker archive and check the image ID against the job before tagging it with the release name.
