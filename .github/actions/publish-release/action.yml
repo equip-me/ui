@@ -15,10 +15,6 @@ inputs:
     description: Backend API URL for SSR
     required: false
     default: "http://app:8000/api/v1"
-  dadata_api_key:
-    description: DaData API key for organization autocomplete
-    required: false
-    default: ""
   openreplay_project_key:
     description: OpenReplay project key for session tracking
     required: false
@@ -46,7 +42,6 @@ runs:
         build-args: |
           APP_VERSION=${{ inputs.version }}
           API_URL=${{ inputs.api_url }}
-          DADATA_API_KEY=${{ inputs.dadata_api_key }}
           OPENREPLAY_PROJECT_KEY=${{ inputs.openreplay_project_key }}
 
     - name: Create GitHub Release

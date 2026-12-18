@@ -48,4 +48,4 @@ One workflow, `.github/workflows/release.yml`, triggered manually from `main`:
 2. Builds the Docker image and pushes it to `ghcr.io/<owner>/equip-me-frontend:<version>`.
 3. Creates a GitHub Release with notes auto-generated from commits since the previous tag.
 
-To cut a release: **Actions → release → Run workflow**. Keep commit messages in `feat: / fix: / chore:` form — that's what makes the generated release notes readable. Repo needs `DADATA_API_KEY` and `OPENREPLAY_PROJECT_KEY` as secrets (plus the default `GITHUB_TOKEN`).
+To cut a release: **Actions → release → Run workflow**. Keep commit messages in `feat: / fix: / chore:` form — that's what makes the generated release notes readable. The workflow uses the default `GITHUB_TOKEN` and the optional public `OPENREPLAY_PROJECT_KEY`. Pass `DADATA_API_KEY` to the frontend container at runtime for the server-side organization lookup. Keep it out of Docker build arguments and image layers.
