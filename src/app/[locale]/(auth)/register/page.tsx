@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -26,7 +26,9 @@ export default function RegisterPage() {
   const router = useRouter();
   const { register: registerUser } = useAuth();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [uploadState, setUploadState] = useState<"idle" | "uploading" | "processing" | "ready" | "failed">("idle");
+  const [uploadState, setUploadState] = useState<"idle" | "uploading" | "processing" | "ready" | "failed">(
+    "idle",
+  );
   const [uploadProgress, setUploadProgress] = useState(0);
   const [globalError, setGlobalError] = useState<string | null>(null);
 
@@ -38,6 +40,7 @@ export default function RegisterPage() {
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
+    defaultValues: { phone: "" },
   });
 
   const handleFileSelected = useCallback((file: File) => {
@@ -65,7 +68,7 @@ export default function RegisterPage() {
           if (e.lengthComputable) setUploadProgress(Math.round((e.loaded / e.total) * 100));
         });
         xhr.addEventListener("load", () =>
-          xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error("Upload failed"))
+          xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error("Upload failed")),
         );
         xhr.addEventListener("error", () => reject(new Error("Network error")));
         xhr.open("PUT", upload_url);
@@ -120,7 +123,7 @@ export default function RegisterPage() {
       router.push("/");
     } catch (err) {
       if (err instanceof ApiRequestError && err.status === 409) {
-        setError("email", { message: t("auth.emailTaken") });
+        setError("email", { message: "emailTaken" });
       } else {
         setGlobalError(t("common.error"));
       }
@@ -128,9 +131,11 @@ export default function RegisterPage() {
   };
 
   return (
-    <Card>
-      <CardContent className="pt-6">
-        <h1 className="mb-6 text-xl font-semibold">{t("auth.register")}</h1>
+    <Card className="w-full max-w-[560px] sm:pt-8">
+      <CardContent className="sm:px-8">
+        <h1 className="mb-6 text-[23px] sm:text-[27px] font-semibold leading-tight tracking-tight">
+          {t("auth.register")}
+        </h1>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
           {/* Avatar — file stored locally, uploaded after registration */}
@@ -143,9 +148,7 @@ export default function RegisterPage() {
           </div>
 
           {globalError && (
-            <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-              {globalError}
-            </p>
+            <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{globalError}</p>
           )}
 
           {/* Name + Surname */}
@@ -160,7 +163,7 @@ export default function RegisterPage() {
                 {...register("name")}
               />
               {errors.name && (
-                <p className="text-xs text-destructive">{errors.name.message}</p>
+                <p className="text-xs text-destructive">{t(`settings.validation.${errors.name.message}`)}</p>
               )}
             </div>
             <div className="space-y-1.5">
@@ -173,7 +176,9 @@ export default function RegisterPage() {
                 {...register("surname")}
               />
               {errors.surname && (
-                <p className="text-xs text-destructive">{errors.surname.message}</p>
+                <p className="text-xs text-destructive">
+                  {t(`settings.validation.${errors.surname.message}`)}
+                </p>
               )}
             </div>
           </div>
@@ -181,12 +186,7 @@ export default function RegisterPage() {
           {/* Middle name */}
           <div className="space-y-1.5">
             <Label htmlFor="middle_name">{t("auth.middleName")}</Label>
-            <Input
-              id="middle_name"
-              type="text"
-              autoComplete="additional-name"
-              {...register("middle_name")}
-            />
+            <Input id="middle_name" type="text" autoComplete="additional-name" {...register("middle_name")} />
           </div>
 
           {/* Email */}
@@ -200,7 +200,7 @@ export default function RegisterPage() {
               {...register("email")}
             />
             {errors.email && (
-              <p className="text-xs text-destructive">{errors.email.message}</p>
+              <p className="text-xs text-destructive">{t(`settings.validation.${errors.email.message}`)}</p>
             )}
           </div>
 
@@ -221,9 +221,7 @@ export default function RegisterPage() {
               )}
             />
             {errors.phone && (
-              <p className="text-xs text-destructive">
-                {t(`settings.validation.${errors.phone.message}`)}
-              </p>
+              <p className="text-xs text-destructive">{t(`settings.validation.${errors.phone.message}`)}</p>
             )}
           </div>
 
@@ -254,7 +252,9 @@ export default function RegisterPage() {
             />
             {errors.confirm_password && (
               <p className="text-xs text-destructive">
-                {t(`settings.validation.${errors.confirm_password.message}`)}
+                {errors.confirm_password.message === "confirmPasswordRequired"
+                  ? t("auth.confirmPassword")
+                  : t("settings.validation.passwordMismatch")}
               </p>
             )}
           </div>
@@ -275,14 +275,17 @@ export default function RegisterPage() {
                   />
                 )}
               />
-              <Label htmlFor="accept_agreement" className="cursor-pointer font-normal text-sm leading-snug">
+              <Label
+                htmlFor="accept_agreement"
+                className="block cursor-pointer font-normal text-sm leading-snug"
+              >
                 {t.rich("auth.acceptAgreement", {
                   link: (chunks) => (
                     <Link
                       href="/user-agreement"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-medium text-foreground underline-offset-4 hover:underline"
+                      className="font-medium text-primary underline-offset-4 hover:underline"
                     >
                       {chunks}
                     </Link>
@@ -291,27 +294,21 @@ export default function RegisterPage() {
               </Label>
             </div>
             {errors.accept_agreement && (
-              <p className="text-xs text-destructive">
-                {t("auth.agreementRequired")}
-              </p>
+              <p className="text-xs text-destructive">{t("auth.agreementRequired")}</p>
             )}
           </div>
 
-          <Button
-            type="submit"
-            className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
-            disabled={isSubmitting}
-          >
+          <Button type="submit" className="mt-2 w-full" disabled={isSubmitting}>
             {isSubmitting && <Loader2 className="mr-2 size-4 animate-spin" />}
             {t("auth.register")}
           </Button>
         </form>
       </CardContent>
 
-      <CardFooter className="justify-center text-sm">
+      <CardFooter className="justify-center text-center text-sm">
         <p className="text-muted-foreground">
           {t("auth.hasAccount")}{" "}
-          <Link href="/login" className="font-medium text-foreground underline-offset-4 hover:underline">
+          <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">
             {t("auth.login")}
           </Link>
         </p>

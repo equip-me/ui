@@ -53,15 +53,10 @@ export default function CreateListingPage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8 space-y-4">
+    <div className="form-page">
       <BackButton />
 
-      <ListingForm
-        mode="create"
-        onSubmit={handleSubmit}
-        isSubmitting={isSubmitting}
-        orgId={orgId}
-      />
+      <ListingForm mode="create" onSubmit={handleSubmit} isSubmitting={isSubmitting} orgId={orgId} />
     </div>
   );
 }

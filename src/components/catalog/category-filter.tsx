@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import type { ListingCategoryRead } from "@/types/listing";
 
@@ -10,6 +11,7 @@ interface CategoryFilterProps {
 }
 
 export function CategoryFilter({ categories, selected, onChange }: CategoryFilterProps) {
+  const t = useTranslations();
   if (categories.length === 0) return null;
 
   const hasSelection = selected.length > 0;
@@ -21,16 +23,15 @@ export function CategoryFilter({ categories, selected, onChange }: CategoryFilte
         return (
           <button
             key={cat.id}
+            aria-pressed={isActive}
             type="button"
             onClick={() => {
-              const next = isActive
-                ? selected.filter((id) => id !== cat.id)
-                : [...selected, cat.id];
+              const next = isActive ? selected.filter((id) => id !== cat.id) : [...selected, cat.id];
               onChange(next);
             }}
-            className={`rounded-full border px-3 py-1 text-xs transition-colors ${
+            className={`rounded-lg border px-3 py-2 text-[13px] font-medium transition-colors ${
               isActive
-                ? "border-foreground bg-foreground text-background"
+                ? "border-primary/30 bg-primary/10 text-primary"
                 : "border-input bg-transparent text-foreground hover:bg-muted"
             }`}
           >
@@ -42,9 +43,9 @@ export function CategoryFilter({ categories, selected, onChange }: CategoryFilte
         <button
           type="button"
           onClick={() => onChange([])}
-          className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
-          <X className="h-3 w-3" />
+          <X className="size-4" /> {t("market.reset")}
         </button>
       )}
     </div>

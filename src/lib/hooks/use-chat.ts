@@ -11,8 +11,7 @@ const PERMANENT_CLOSE_CODES = [4001, 4003, 4004];
 const MAX_BACKOFF_MS = 30_000;
 
 function getWsUrl(orderId: string, token: string): string {
-  const apiUrl =
-    process.env.NEXT_PUBLIC_WS_URL || "wss://api.equip-me.ru/api/v1";
+  const apiUrl = process.env.NEXT_PUBLIC_WS_URL || "wss://api.equip-me.ru/api/v1";
   return `${apiUrl}/orders/${orderId}/chat/ws?token=${token}`;
 }
 
@@ -25,16 +24,13 @@ export function useChat(orderId: string, side: ChatSide, orgId?: string) {
 
   const store = useChatStore;
 
-  const send = useCallback(
-    (frame: ClientFrame) => {
-      // readyState 1 === OPEN (avoids referencing WebSocket.OPEN which may be
-      // undefined when the global is mocked in tests)
-      if (wsRef.current?.readyState === 1) {
-        wsRef.current.send(JSON.stringify(frame));
-      }
-    },
-    []
-  );
+  const send = useCallback((frame: ClientFrame) => {
+    // readyState 1 === OPEN (avoids referencing WebSocket.OPEN which may be
+    // undefined when the global is mocked in tests)
+    if (wsRef.current?.readyState === 1) {
+      wsRef.current.send(JSON.stringify(frame));
+    }
+  }, []);
 
   const loadHistory = useCallback(
     async (cursor?: string | null) => {
@@ -52,114 +48,115 @@ export function useChat(orderId: string, side: ChatSide, orgId?: string) {
         // REST errors silently ignored on reconnect gap-fill
       }
     },
-    [token, orderId, side, orgId, store]
+    [token, orderId, side, orgId, store],
   );
 
-  // Use a ref for connect to avoid circular useCallback dependency
-  const connectRef = useRef<() => void>(undefined);
+  useEffect(() => {
+    function connect() {
+      if (!token || !mountedRef.current) return;
 
-  connectRef.current = () => {
-    if (!token || !mountedRef.current) return;
+      // Close any existing connection (StrictMode double-mount safety)
+      if (wsRef.current) {
+        wsRef.current.onclose = null;
+        wsRef.current.close();
+      }
 
-    // Close any existing connection (StrictMode double-mount safety)
-    if (wsRef.current) {
-      wsRef.current.onclose = null;
-      wsRef.current.close();
+      store.getState().setConnectionStatus("connecting");
+
+      const ws = new WebSocket(getWsUrl(orderId, token));
+      wsRef.current = ws;
+
+      ws.onopen = () => {};
+
+      ws.onmessage = (event) => {
+        if (!mountedRef.current) return;
+        let frame: ServerFrame;
+        try {
+          frame = JSON.parse(event.data) as ServerFrame;
+        } catch {
+          return;
+        }
+
+        const s = store.getState();
+
+        switch (frame.type) {
+          case "connected":
+            s.setConnectionStatus("connected");
+            s.setChatStatus(frame.data.chat_status);
+            backoffRef.current = 1000;
+            break;
+          case "message":
+          case "notification":
+            s.addMessage(frame.data);
+            break;
+          case "typing":
+            s.setOtherSideTyping(frame.data.is_typing);
+            break;
+          case "read":
+            s.updateReadReceipt(frame.data.until_message_id);
+            break;
+          case "error":
+            switch (frame.data.code) {
+              case "rate_limited":
+                toast.error(frame.data.detail);
+                break;
+              case "read_only":
+                s.setChatStatus("read_only");
+                break;
+              case "validation_error":
+                toast.error(frame.data.detail);
+                {
+                  const pending = s.pendingMessages.findLast((p) => p.status === "sending");
+                  if (pending) s.markPendingFailed(pending.tempId);
+                }
+                break;
+              case "invalid_json":
+                console.error("Chat: sent invalid JSON", frame.data.detail);
+                break;
+            }
+            break;
+        }
+      };
+
+      ws.onclose = (event) => {
+        if (!mountedRef.current) return;
+
+        store.getState().setConnectionStatus("disconnected");
+
+        if (PERMANENT_CLOSE_CODES.includes(event.code)) {
+          store.getState().setConnectionStatus("error");
+          if (event.code === 4001) {
+            useAuthStore.getState().clearAuth();
+            if (typeof window !== "undefined") {
+              window.location.href = "/login";
+            }
+          }
+          return;
+        }
+
+        reconnectTimerRef.current = setTimeout(() => {
+          if (mountedRef.current) {
+            backoffRef.current = Math.min(backoffRef.current * 2, MAX_BACKOFF_MS);
+            connect();
+            loadHistory();
+          }
+        }, backoffRef.current);
+      };
+
+      ws.onerror = () => {};
     }
 
-    store.getState().setConnectionStatus("connecting");
-
-    const ws = new WebSocket(getWsUrl(orderId, token));
-    wsRef.current = ws;
-
-    ws.onopen = () => {};
-
-    ws.onmessage = (event) => {
-      if (!mountedRef.current) return;
-      let frame: ServerFrame;
-      try {
-        frame = JSON.parse(event.data) as ServerFrame;
-      } catch {
-        return;
-      }
-
-      const s = store.getState();
-
-      switch (frame.type) {
-        case "connected":
-          s.setConnectionStatus("connected");
-          s.setChatStatus(frame.data.chat_status);
-          backoffRef.current = 1000;
-          break;
-        case "message":
-        case "notification":
-          s.addMessage(frame.data);
-          break;
-        case "typing":
-          s.setOtherSideTyping(frame.data.is_typing);
-          break;
-        case "read":
-          s.updateReadReceipt(frame.data.until_message_id);
-          break;
-        case "error":
-          switch (frame.data.code) {
-            case "rate_limited":
-              toast.error(frame.data.detail);
-              break;
-            case "read_only":
-              s.setChatStatus("read_only");
-              break;
-            case "validation_error":
-              toast.error(frame.data.detail);
-              {
-                const pending = s.pendingMessages.findLast((p) => p.status === "sending");
-                if (pending) s.markPendingFailed(pending.tempId);
-              }
-              break;
-            case "invalid_json":
-              console.error("Chat: sent invalid JSON", frame.data.detail);
-              break;
-          }
-          break;
-      }
-    };
-
-    ws.onclose = (event) => {
-      if (!mountedRef.current) return;
-
-      store.getState().setConnectionStatus("disconnected");
-
-      if (PERMANENT_CLOSE_CODES.includes(event.code)) {
-        store.getState().setConnectionStatus("error");
-        if (event.code === 4001) {
-          useAuthStore.getState().clearAuth();
-          if (typeof window !== "undefined") {
-            window.location.href = "/login";
-          }
-        }
-        return;
-      }
-
-      reconnectTimerRef.current = setTimeout(() => {
-        if (mountedRef.current) {
-          backoffRef.current = Math.min(backoffRef.current * 2, MAX_BACKOFF_MS);
-          connectRef.current?.();
-          loadHistory();
-        }
-      }, backoffRef.current);
-    };
-
-    ws.onerror = () => {};
-  };
-
-  useEffect(() => {
     mountedRef.current = true;
-    connectRef.current?.();
+    connect();
     loadHistory();
 
     return () => {
       mountedRef.current = false;
-      wsRef.current?.close();
+      if (wsRef.current) {
+        wsRef.current.onclose = null;
+        wsRef.current.onmessage = null;
+        wsRef.current.close();
+      }
       wsRef.current = null;
       if (reconnectTimerRef.current) {
         clearTimeout(reconnectTimerRef.current);
@@ -167,8 +164,7 @@ export function useChat(orderId: string, side: ChatSide, orgId?: string) {
       }
       store.getState().reset();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [orderId, token]);
+  }, [orderId, token, loadHistory, store]);
 
   const sendMessage = useCallback(
     (text?: string, mediaIds?: string[]) => {
@@ -181,21 +177,21 @@ export function useChat(orderId: string, side: ChatSide, orgId?: string) {
       });
       send({ type: "message", text, media_ids: mediaIds });
     },
-    [send, store]
+    [send, store],
   );
 
   const sendTyping = useCallback(
     (isTyping: boolean) => {
       send({ type: "typing", is_typing: isTyping });
     },
-    [send]
+    [send],
   );
 
   const markAsRead = useCallback(
     (untilMessageId: string) => {
       send({ type: "read", until_message_id: untilMessageId });
     },
-    [send]
+    [send],
   );
 
   const loadMoreHistory = useCallback(() => {

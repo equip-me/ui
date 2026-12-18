@@ -1,5 +1,7 @@
 "use client";
 
+import { useHydrated } from "@/lib/hooks/use-hydrated";
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
@@ -10,23 +12,15 @@ import { useOrg } from "@/lib/hooks/use-org";
 import { OrgSidebar } from "@/components/layout/org-sidebar";
 import { ScrollToTop } from "@/components/shared/scroll-to-top";
 
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const locale = useLocale();
   const router = useRouter();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const currentOrg = useOrgStore((s) => s.currentOrg);
   const { fetchOrganizations, fetchCurrentOrg, fetchCurrentRole } = useOrg();
 
-  const [hydrated, setHydrated] = useState(false);
+  const hydrated = useHydrated();
   const [orgReady, setOrgReady] = useState(false);
-
-  useEffect(() => {
-    setHydrated(true);
-  }, []);
 
   useEffect(() => {
     if (hydrated && !isAuthenticated) {
@@ -46,10 +40,7 @@ export default function DashboardLayout({
 
       // Use already-selected org or fall back to first
       const orgId = currentOrg?.id ?? orgs[0].id;
-      await Promise.all([
-        fetchCurrentOrg(orgId),
-        fetchCurrentRole(orgId),
-      ]);
+      await Promise.all([fetchCurrentOrg(orgId), fetchCurrentRole(orgId)]);
       setOrgReady(true);
     }
 
@@ -68,9 +59,9 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-dvh bg-muted/60">
       <OrgSidebar />
-      <main className="flex-1 flex flex-col overflow-auto pt-14 lg:pt-0">{children}</main>
+      <main className="flex min-w-0 flex-1 flex-col pt-16 xl:pt-0">{children}</main>
       <ScrollToTop />
     </div>
   );

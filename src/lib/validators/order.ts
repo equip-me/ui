@@ -16,14 +16,14 @@ export type OrderCreateFormData = z.infer<typeof orderCreateSchema>;
 export const orderOfferSchema = z
   .object({
     offered_cost: z.string().refine((v) => Number(v) > 0, {
-      message: "Cost must be greater than 0",
+      message: "positiveCost",
     }),
-    offered_start_date: z.string().min(1, "Start date is required"),
-    offered_end_date: z.string().min(1, "End date is required"),
+    offered_start_date: z.string().min(1, "requiredStart"),
+    offered_end_date: z.string().min(1, "requiredEnd"),
   })
   .refine(
     (data) => new Date(data.offered_start_date) < new Date(data.offered_end_date),
-    { message: "Start date must be before end date", path: ["offered_end_date"] }
+    { message: "dateOrder", path: ["offered_end_date"] }
   );
 
 export type OrderOfferFormData = z.infer<typeof orderOfferSchema>;

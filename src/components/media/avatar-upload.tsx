@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Camera } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { UploadProgress } from "@/components/media/upload-progress";
@@ -22,11 +23,11 @@ interface AvatarUploadProps {
 
 export function AvatarUpload({
   onFileSelected,
-  onUploaded,
   currentUrl,
   uploadState = "idle",
   uploadProgress = 0,
 }: AvatarUploadProps) {
+  const t = useTranslations();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [localPreview, setLocalPreview] = useState<string | null>(null);
 
@@ -56,7 +57,7 @@ export function AvatarUpload({
         onClick={handleClick}
         disabled={isActive}
         className="group relative size-20 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none"
-        aria-label="Upload profile photo"
+        aria-label={t("common.uploadPhoto")}
       >
         <Avatar className="size-20">
           <AvatarImage src={previewUrl} alt="Profile photo" />
@@ -77,13 +78,7 @@ export function AvatarUpload({
         </div>
       )}
 
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={handleFileChange}
-      />
+      <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
     </div>
   );
 }

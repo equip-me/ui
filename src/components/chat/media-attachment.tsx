@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import Image from "next/image";
 import { Play, Download } from "lucide-react";
-import { Dialog, DialogTrigger, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogTrigger, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import type { ChatMedia } from "@/types/chat";
 
 interface MediaAttachmentProps {
@@ -10,56 +10,51 @@ interface MediaAttachmentProps {
 }
 
 export function MediaAttachment({ media }: MediaAttachmentProps) {
-  const [open, setOpen] = useState(false);
-
-  if (media.kind === "photo") {
+  if (media.kind !== "document") {
+    const isPhoto = media.kind === "photo";
     return (
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog>
         <DialogTrigger
           render={
-            <button className="block overflow-hidden rounded-lg cursor-pointer" />
+            <button
+              type="button"
+              aria-label={media.original_filename}
+              className="grid place-items-center overflow-hidden rounded-lg bg-slate-900"
+            />
           }
         >
-          <img
-            src={media.urls.thumbnail ?? media.urls.large}
-            alt={media.original_filename}
-            className="max-h-48 max-w-full rounded-lg object-cover"
-          />
+          {isPhoto ? (
+            <Image
+              unoptimized
+              width={256}
+              height={192}
+              src={media.urls.thumbnail ?? media.urls.large}
+              alt={media.original_filename}
+              className="h-auto max-h-48 max-w-full object-cover"
+            />
+          ) : (
+            <Play className="m-12 size-8 text-white" />
+          )}
         </DialogTrigger>
-        <DialogContent className="max-w-3xl p-0 overflow-hidden">
-          <img
-            src={media.urls.large}
-            alt={media.original_filename}
-            className="w-full h-auto"
-          />
+        <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-3xl">
+          <DialogTitle className="truncate py-4 pr-24 pl-5 text-sm">{media.original_filename}</DialogTitle>
+          {isPhoto ? (
+            <Image
+              unoptimized
+              width={1024}
+              height={768}
+              src={media.urls.large}
+              alt={media.original_filename}
+              className="max-h-[75dvh] h-auto w-full object-contain bg-muted"
+            />
+          ) : (
+            <video src={media.urls.large} controls className="max-h-[75dvh] w-full" />
+          )}
           <a
             href={media.urls.large}
             download={media.original_filename}
-            className="absolute top-2 right-10 flex items-center justify-center size-8 rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
-          >
-            <Download className="size-4" />
-          </a>
-        </DialogContent>
-      </Dialog>
-    );
-  }
-
-  if (media.kind === "video") {
-    return (
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger
-          render={
-            <button className="relative flex items-center justify-center rounded-lg bg-foreground size-32 cursor-pointer" />
-          }
-        >
-          <Play className="size-8 text-white" />
-        </DialogTrigger>
-        <DialogContent className="max-w-3xl p-0 overflow-hidden">
-          <video src={media.urls.large} controls className="w-full" />
-          <a
-            href={media.urls.large}
-            download={media.original_filename}
-            className="absolute top-2 right-10 flex items-center justify-center size-8 rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
+            aria-label={media.original_filename}
+            className="absolute top-2 right-12 grid size-8 place-items-center rounded-lg hover:bg-muted"
           >
             <Download className="size-4" />
           </a>

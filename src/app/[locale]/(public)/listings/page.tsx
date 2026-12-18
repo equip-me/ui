@@ -137,9 +137,7 @@ export default function CatalogPage() {
         <ChevronRight size={14} />
         <span aria-current="page">{t("nav.catalog")}</span>
       </nav>
-      <h1 className="mt-3 mb-6 text-[28px] leading-tight font-semibold tracking-[-0.035em] sm:mb-8 sm:text-[36px]">
-        {t("catalog.title")}
-      </h1>
+      <h1 className="page-title mt-3 mb-6 sm:mb-8">{t("catalog.title")}</h1>
       <div className="flex items-start gap-8">
         <aside className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] w-[284px] shrink-0 overflow-y-auto rounded-xl border px-5 pb-4 lg:block">
           <div className="mb-5 flex items-center gap-2.5 border-b py-5">
@@ -174,7 +172,7 @@ export default function CatalogPage() {
               <SheetTrigger className="flex h-11 items-center gap-2 rounded-lg border border-input px-3 text-sm font-medium sm:h-12 lg:hidden">
                 <SlidersHorizontal size={16} /> {t("catalog.filters")} {count > 0 && `(${count})`}
               </SheetTrigger>
-              <SheetContent side="bottom" className="market max-h-[90dvh] gap-0 rounded-t-2xl">
+              <SheetContent side="bottom" className="max-h-[90dvh] gap-0 rounded-t-2xl">
                 <SheetHeader className="flex-row items-center gap-5 border-b pr-14">
                   <SheetTitle>{t("catalog.filters")}</SheetTitle>
                   {reset}

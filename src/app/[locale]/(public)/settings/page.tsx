@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useHydrated } from "@/lib/hooks/use-hydrated";
+
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import { useAuthStore } from "@/lib/stores/auth-store";
@@ -13,11 +15,7 @@ export default function SettingsPage() {
   const locale = useLocale();
   const router = useRouter();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const [hydrated, setHydrated] = useState(false);
-
-  useEffect(() => {
-    setHydrated(true);
-  }, []);
+  const hydrated = useHydrated();
 
   useEffect(() => {
     if (hydrated && !isAuthenticated) {
@@ -28,11 +26,15 @@ export default function SettingsPage() {
   if (!hydrated || !isAuthenticated) return null;
 
   return (
-    <div className="mx-auto max-w-xl space-y-6 px-4 py-8">
-      <h1 className="text-2xl font-semibold">{t("settings.title")}</h1>
-      <AvatarSection />
-      <ProfileForm />
-      <PasswordForm />
+    <div className="market-container py-8">
+      <h1 className="page-title mb-7">{t("settings.title")}</h1>
+      <div className="grid items-start gap-6 lg:grid-cols-[1.3fr_1fr]">
+        <div className="min-w-0 space-y-6">
+          <AvatarSection />
+          <ProfileForm />
+        </div>
+        <PasswordForm />
+      </div>
     </div>
   );
 }

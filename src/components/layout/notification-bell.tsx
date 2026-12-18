@@ -16,14 +16,12 @@ export function NotificationBell() {
     <DropdownMenu>
       <DropdownMenuTrigger
         className="inline-flex size-8 items-center justify-center rounded-lg hover:bg-muted transition-colors outline-none"
-        aria-label="Notifications"
+        aria-label={t("nav.notifications")}
       >
         <Bell className="size-4" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem disabled>
-          {t("common.comingSoon")}
-        </DropdownMenuItem>
+        <DropdownMenuItem disabled>{t("common.comingSoon")}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

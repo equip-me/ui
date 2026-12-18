@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
@@ -51,7 +53,6 @@ export function MediaCarousel({ photos, videos }: MediaCarouselProps) {
 
   useEffect(() => {
     if (!emblaApi) return;
-    onSelect();
     emblaApi.on("select", onSelect);
     return () => {
       emblaApi.off("select", onSelect);
@@ -62,7 +63,7 @@ export function MediaCarousel({ photos, videos }: MediaCarouselProps) {
     (index: number) => {
       emblaApi?.scrollTo(index);
     },
-    [emblaApi]
+    [emblaApi],
   );
 
   const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi]);
@@ -77,53 +78,53 @@ export function MediaCarousel({ photos, videos }: MediaCarouselProps) {
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
       {/* Main carousel */}
-      <div className="relative overflow-hidden rounded-xl" ref={emblaRef}>
+      <div className="relative overflow-hidden rounded-xl bg-muted" ref={emblaRef}>
         <div className="flex">
           {mediaItems.map((item, i) => (
-            <div
-              key={i}
-              className="relative min-w-0 flex-[0_0_100%]"
-            >
+            <div key={i} className="relative min-w-0 flex-[0_0_100%]">
               {item.type === "photo" ? (
-                <img
+                <Image
+                  width={1120}
+                  height={700}
+                  unoptimized
+                  loading={i === 0 ? "eager" : "lazy"}
                   src={item.url}
-                  alt={`Media ${i + 1}`}
-                  className="aspect-[16/10] w-full object-cover"
+                  alt={t("listing.media", { number: i + 1 })}
+                  className="aspect-[16/10] w-full object-contain"
                 />
               ) : (
-                <video
-                  src={item.url}
-                  controls
-                  className="aspect-[16/10] w-full object-cover"
-                />
+                <video src={item.url} controls className="aspect-[16/10] w-full object-contain" />
               )}
             </div>
           ))}
         </div>
 
-        {/* Prev button */}
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={scrollPrev}
-          className="absolute left-2 top-1/2 -translate-y-1/2 bg-background/80 hover:bg-background"
-          aria-label="Previous"
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </Button>
+        {mediaItems.length > 1 && (
+          <>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={scrollPrev}
+              className="absolute left-3 size-10 rounded-full top-1/2 -translate-y-1/2 bg-background/80 hover:bg-background"
+              aria-label={t("listing.previous")}
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
 
-        {/* Next button */}
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={scrollNext}
-          className="absolute right-2 top-1/2 -translate-y-1/2 bg-background/80 hover:bg-background"
-          aria-label="Next"
-        >
-          <ChevronRight className="h-4 w-4" />
-        </Button>
+            {/* Next button */}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={scrollNext}
+              className="absolute right-3 size-10 rounded-full top-1/2 -translate-y-1/2 bg-background/80 hover:bg-background"
+              aria-label={t("listing.next")}
+            >
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </>
+        )}
       </div>
 
       {/* Thumbnail strip */}
@@ -134,26 +135,24 @@ export function MediaCarousel({ photos, videos }: MediaCarouselProps) {
               key={i}
               onClick={() => scrollTo(i)}
               className={cn(
-                "relative h-16 w-24 flex-shrink-0 overflow-hidden rounded-md",
-                i === selectedIndex
-                  ? "border-2 border-foreground"
-                  : "border-2 border-transparent"
+                "relative h-14 w-20 shrink-0 overflow-hidden rounded-lg sm:h-16 sm:w-24",
+                i === selectedIndex ? "border-2 border-primary" : "border-2 border-transparent",
               )}
-              aria-label={`Go to media ${i + 1}`}
+              aria-current={selectedIndex === i}
+              aria-label={t("listing.media", { number: i + 1 })}
             >
               {item.type === "photo" ? (
-                <img
+                <Image
+                  width={88}
+                  height={64}
+                  unoptimized
                   src={item.thumbnailUrl}
-                  alt={`Thumbnail ${i + 1}`}
+                  alt=""
                   className="h-full w-full object-cover"
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center bg-muted">
-                  <video
-                    src={item.thumbnailUrl}
-                    className="h-full w-full object-cover"
-                    muted
-                  />
+                  <video src={item.thumbnailUrl} className="h-full w-full object-cover" muted />
                 </div>
               )}
             </button>

@@ -4,17 +4,17 @@ import Image from "next/image";
 import { Mail, Phone, MapPin } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-export function Footer({ market }: { market: boolean }) {
+export function Footer() {
   const year = new Date().getFullYear();
   const t = useTranslations("footer");
 
   return (
     <footer className="border-t border-border bg-muted/50">
-      <div className={market ? "market-container pt-10 pb-6" : "mx-auto max-w-7xl px-4 pt-12 pb-4 sm:px-6"}>
+      <div className="market-container pt-10 pb-6">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
           {/* Brand + FASIE */}
           <div className="flex flex-col gap-4">
-            <Brand market={market} />
+            <Brand />
             <p className="text-xs leading-relaxed text-muted-foreground">
               ООО &laquo;Цифровая платформа совместного использования активов&raquo;
             </p>
@@ -35,7 +35,8 @@ export function Footer({ market }: { market: boolean }) {
                 />
               </span>
               <p className="text-[11px] leading-tight text-muted-foreground">
-                {t("supported")}<br />
+                {t("supported")}
+                <br />
                 {t("fund")}
               </p>
             </a>

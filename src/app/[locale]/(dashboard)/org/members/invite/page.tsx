@@ -9,13 +9,7 @@ import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { UserSearch } from "@/components/org/user-search";
 import { BackButton } from "@/components/shared/back-button";
 import { organizationsApi } from "@/lib/api/organizations";
@@ -66,12 +60,14 @@ export default function InviteMemberPage() {
   }
 
   return (
-    <div className="max-w-md mx-auto px-4 py-8 space-y-4">
+    <div className="form-page max-w-[620px]">
       <BackButton />
 
       <Card>
         <CardHeader>
-          <CardTitle>{t("invite.title")}</CardTitle>
+          <CardTitle>
+            <h1 className="text-2xl font-semibold tracking-tight">{t("invite.title")}</h1>
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
@@ -86,37 +82,20 @@ export default function InviteMemberPage() {
 
             <div className="space-y-2">
               <Label htmlFor="role-select">{t("invite.role.label")}</Label>
-              <Select
-                value={role}
-                onValueChange={(value) => setRole(value as MembershipRole)}
-              >
+              <Select value={role} onValueChange={(value) => setRole(value as MembershipRole)}>
                 <SelectTrigger id="role-select" className="w-full">
-                  <SelectValue>
-                    {t(`members.role.${role}`)}
-                  </SelectValue>
+                  <SelectValue>{t(`members.role.${role}`)}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="admin">
-                    {t("members.role.admin")}
-                  </SelectItem>
-                  <SelectItem value="editor">
-                    {t("members.role.editor")}
-                  </SelectItem>
-                  <SelectItem value="viewer">
-                    {t("members.role.viewer")}
-                  </SelectItem>
+                  <SelectItem value="admin">{t("members.role.admin")}</SelectItem>
+                  <SelectItem value="editor">{t("members.role.editor")}</SelectItem>
+                  <SelectItem value="viewer">{t("members.role.viewer")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
-            <Button
-              type="submit"
-              className="w-full"
-              disabled={!selectedUser || isSubmitting}
-            >
-              {isSubmitting && (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              )}
+            <Button type="submit" className="w-full" disabled={!selectedUser || isSubmitting}>
+              {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {t("invite.submit")}
             </Button>
           </form>

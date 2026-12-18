@@ -27,12 +27,7 @@ function mediaKindFromMime(mime: string): MediaKind {
 const POLL_INTERVAL = 500;
 const POLL_TIMEOUT = 30_000;
 
-export function ChatInput({
-  chatStatus,
-  onSendMessage,
-  onTyping,
-  translationPrefix,
-}: ChatInputProps) {
+export function ChatInput({ chatStatus, onSendMessage, onTyping, translationPrefix }: ChatInputProps) {
   const t = useTranslations(translationPrefix);
   const token = useAuthStore((s) => s.token);
   const [text, setText] = useState("");
@@ -42,9 +37,7 @@ export function ChatInput({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const isReadOnly = chatStatus === "read_only";
-  const hasUnfinishedUploads = uploads.some(
-    (u) => u.status === "uploading" || u.status === "processing"
-  );
+  const hasUnfinishedUploads = uploads.some((u) => u.status === "uploading" || u.status === "processing");
   const canSend =
     !isReadOnly &&
     !hasUnfinishedUploads &&
@@ -59,9 +52,7 @@ export function ChatInput({
   const handleSend = useCallback(() => {
     if (!canSend) return;
 
-    const mediaIds = uploads
-      .filter((u) => u.status === "ready" && u.mediaId)
-      .map((u) => u.mediaId!);
+    const mediaIds = uploads.filter((u) => u.status === "ready" && u.mediaId).map((u) => u.mediaId!);
 
     const trimmedText = text.trim() || undefined;
     onSendMessage(trimmedText, mediaIds.length > 0 ? mediaIds : undefined);
@@ -120,13 +111,11 @@ export function ChatInput({
           xhr.upload.addEventListener("progress", (e) => {
             if (e.lengthComputable) {
               const pct = Math.round((e.loaded / e.total) * 100);
-              setUploads((prev) =>
-                prev.map((u) => (u.tempId === tempId ? { ...u, progress: pct } : u))
-              );
+              setUploads((prev) => prev.map((u) => (u.tempId === tempId ? { ...u, progress: pct } : u)));
             }
           });
           xhr.addEventListener("load", () =>
-            xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error("Upload failed"))
+            xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error("Upload failed")),
           );
           xhr.addEventListener("error", () => reject(new Error("Network error")));
           xhr.open("PUT", upload_url);
@@ -137,28 +126,22 @@ export function ChatInput({
         await mediaApi.confirm(token, media_id);
         setUploads((prev) =>
           prev.map((u) =>
-            u.tempId === tempId ? { ...u, mediaId: media_id, progress: 100, status: "processing" } : u
-          )
+            u.tempId === tempId ? { ...u, mediaId: media_id, progress: 100, status: "processing" } : u,
+          ),
         );
 
         const start = Date.now();
         const poll = async () => {
           if (Date.now() - start > POLL_TIMEOUT) {
-            setUploads((prev) =>
-              prev.map((u) => (u.tempId === tempId ? { ...u, status: "failed" } : u))
-            );
+            setUploads((prev) => prev.map((u) => (u.tempId === tempId ? { ...u, status: "failed" } : u)));
             toast.error(t("chat.uploadTimeout"));
             return;
           }
           const res = await mediaApi.status(token, media_id);
           if (res.status === "ready") {
-            setUploads((prev) =>
-              prev.map((u) => (u.tempId === tempId ? { ...u, status: "ready" } : u))
-            );
+            setUploads((prev) => prev.map((u) => (u.tempId === tempId ? { ...u, status: "ready" } : u)));
           } else if (res.status === "failed") {
-            setUploads((prev) =>
-              prev.map((u) => (u.tempId === tempId ? { ...u, status: "failed" } : u))
-            );
+            setUploads((prev) => prev.map((u) => (u.tempId === tempId ? { ...u, status: "failed" } : u)));
             toast.error(t("chat.uploadFailed"));
           } else {
             setTimeout(poll, POLL_INTERVAL);
@@ -166,13 +149,11 @@ export function ChatInput({
         };
         poll();
       } catch {
-        setUploads((prev) =>
-          prev.map((u) => (u.tempId === tempId ? { ...u, status: "failed" } : u))
-        );
+        setUploads((prev) => prev.map((u) => (u.tempId === tempId ? { ...u, status: "failed" } : u)));
         toast.error(t("chat.uploadFailed"));
       }
     },
-    [token, t]
+    [token, t],
   );
 
   const handleFileSelect = () => {
@@ -201,7 +182,7 @@ export function ChatInput({
   return (
     <div className="border-t">
       <MediaPreview uploads={uploads} onRemove={handleRemoveUpload} />
-      <div className="flex items-center gap-2 px-3 py-2">
+      <div className="flex min-w-0 items-center gap-2 px-3 py-3">
         <Button
           variant="ghost"
           size="icon"
@@ -217,15 +198,16 @@ export function ChatInput({
           value={text}
           onChange={(e) => handleTextChange(e.target.value)}
           onKeyDown={handleKeyDown}
+          aria-label={t("chat.placeholder")}
           placeholder={t("chat.placeholder")}
           rows={1}
-          className="flex-1 resize-none bg-transparent text-sm outline-none placeholder:text-muted-foreground max-h-[120px]"
+          className="min-w-0 flex-1 resize-none rounded-lg bg-muted px-3 py-2 text-base focus:ring-1 focus:ring-primary md:text-sm outline-none placeholder:text-muted-foreground max-h-[120px]"
         />
 
         <Button
           variant="ghost"
           size="icon"
-          className="size-9 shrink-0 text-muted-foreground hover:text-foreground disabled:opacity-30"
+          className="size-10 shrink-0 bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground disabled:opacity-40"
           onClick={handleSend}
           disabled={!canSend}
           title={t("chat.send")}
@@ -234,13 +216,7 @@ export function ChatInput({
         </Button>
       </div>
 
-      <input
-        ref={fileInputRef}
-        type="file"
-        multiple
-        className="hidden"
-        onChange={handleFilesChosen}
-      />
+      <input ref={fileInputRef} type="file" multiple className="hidden" onChange={handleFilesChosen} />
     </div>
   );
 }

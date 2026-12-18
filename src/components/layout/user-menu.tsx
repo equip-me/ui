@@ -15,10 +15,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import {
-  Avatar,
-  AvatarFallback,
-} from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { JoinOrgDialog } from "@/components/org/join-org-dialog";
 
 export function UserMenu() {
@@ -46,19 +43,20 @@ export function UserMenu() {
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <DropdownMenuTrigger
+          aria-label={t("nav.menu")}
+          className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
           <Avatar>
-            <AvatarFallback>{initials}</AvatarFallback>
+            <AvatarFallback className="bg-primary/10 font-semibold text-primary">{initials}</AvatarFallback>
           </Avatar>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuContent align="end" className="w-64 p-2 wrap-anywhere">
           <div className="flex flex-col gap-0.5 px-2 py-1.5">
             <span className="text-sm font-medium text-foreground">
               {[user?.name, user?.surname].filter(Boolean).join(" ") || t("common.appName")}
             </span>
-            <span className="text-xs text-muted-foreground">
-              {user?.email}
-            </span>
+            <span className="text-xs text-muted-foreground">{user?.email}</span>
           </div>
           <DropdownMenuSeparator />
           <DropdownMenuItem render={<Link href={`/${locale}/settings`} />}>

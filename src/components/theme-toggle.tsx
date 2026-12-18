@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useHydrated } from "@/lib/hooks/use-hydrated";
+import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,10 +15,9 @@ const icons = {
 } as const;
 
 export function ThemeToggle() {
-  const [mounted, setMounted] = useState(false);
+  const t = useTranslations("theme");
+  const mounted = useHydrated();
   const { theme, setTheme } = useTheme();
-
-  useEffect(() => setMounted(true), []);
 
   if (!mounted) {
     return <Button variant="ghost" size="icon" disabled aria-hidden />;
@@ -29,12 +29,7 @@ export function ThemeToggle() {
   const Icon = icons[current];
 
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      onClick={() => setTheme(next)}
-      aria-label={`Switch to ${next} theme`}
-    >
+    <Button variant="ghost" size="icon" onClick={() => setTheme(next)} aria-label={t(next)} title={t(next)}>
       <Icon className="size-4" />
     </Button>
   );

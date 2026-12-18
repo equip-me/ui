@@ -14,13 +14,7 @@ import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from "@/components/ui/select";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -52,23 +46,13 @@ function getUserName(user: UserRead | undefined): string {
   return parts.join(" ") || user.email;
 }
 
-const ROLE_BADGE_VARIANT: Record<
-  MembershipRole,
-  "default" | "secondary" | "outline"
-> = {
+const ROLE_BADGE_VARIANT: Record<MembershipRole, "default" | "secondary" | "outline"> = {
   admin: "default",
   editor: "secondary",
   viewer: "outline",
 };
 
-export function MemberTable({
-  members,
-  users,
-  tab,
-  isAdmin,
-  currentUserId,
-  orgId,
-}: MemberTableProps) {
+export function MemberTable({ members, users, tab, isAdmin, currentUserId, orgId }: MemberTableProps) {
   const t = useTranslations();
   const locale = useLocale();
   const token = useAuthStore((s) => s.token);
@@ -108,7 +92,7 @@ export function MemberTable({
         setUpdatingRoleId(null);
       }
     },
-    [token, orgId, invalidate, t, toastError]
+    [token, orgId, invalidate, t, toastError],
   );
 
   // ── Remove / Reject / Cancel ───────────────────────────────────────
@@ -158,15 +142,24 @@ export function MemberTable({
     tab === "members"
       ? t("members.actions.remove")
       : tab === "pending"
-      ? t("members.actions.reject")
-      : t("members.actions.cancelInvite");
+        ? t("members.actions.reject")
+        : t("members.actions.cancelInvite");
 
   if (members.length === 0) return null;
 
   return (
     <>
-      <div className="rounded-lg border overflow-hidden">
+      <div className="table-frame member-table">
         <table className="w-full text-sm">
+          <thead className="hidden sm:table-header-group">
+            <tr>
+              <th colSpan={2}>{t("auth.name")}</th>
+              <th>{t("auth.email")}</th>
+              {tab !== "pending" && <th>{t("workspace.role")}</th>}
+              {tab !== "members" && <th className="hidden md:table-cell">{t("workspace.date")}</th>}
+              <th aria-label={t("workspace.actions")} />
+            </tr>
+          </thead>
           <tbody className="divide-y">
             {members.map((member) => {
               const user = users[member.user_id];
@@ -175,7 +168,8 @@ export function MemberTable({
               return (
                 <tr
                   key={member.id}
-                  className="hover:bg-muted/40 transition-colors"
+                  data-members={tab === "members"}
+                  className="max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:data-[members=true]:grid-cols-[auto_minmax(0,1fr)_auto] max-sm:items-center max-sm:gap-3 max-sm:p-4 hover:bg-muted/40 transition-colors"
                 >
                   {/* Avatar */}
                   <td className="p-3 w-12">
@@ -183,28 +177,31 @@ export function MemberTable({
                       {user?.profile_photo?.small_url && (
                         <AvatarImage src={user.profile_photo.small_url} alt={getUserName(user)} />
                       )}
-                      <AvatarFallback>{getUserInitials(user)}</AvatarFallback>
+                      <AvatarFallback className="bg-primary/10 text-primary font-semibold">
+                        {getUserInitials(user)}
+                      </AvatarFallback>
                     </Avatar>
                   </td>
 
                   {/* Name */}
-                  <td className="p-3 font-medium">
+                  <td className="min-w-0 font-semibold wrap-anywhere">
                     <div>{getUserName(user)}</div>
+                    <p className="mt-0.5 text-sm font-normal text-muted-foreground sm:hidden">
+                      {user?.email}
+                    </p>
                     {isSelf && (
-                      <span className="text-xs text-muted-foreground">
-                        ({t("common.you") ?? "you"})
-                      </span>
+                      <span className="text-xs text-muted-foreground">({t("common.you") ?? "you"})</span>
                     )}
                   </td>
 
                   {/* Email */}
-                  <td className="p-3 text-muted-foreground hidden sm:table-cell">
+                  <td className="p-3 text-muted-foreground wrap-anywhere hidden sm:table-cell">
                     {user?.email ?? "—"}
                   </td>
 
                   {/* Role badge (members & invitations tabs) / date (pending) */}
                   {tab === "members" && (
-                    <td className="p-3">
+                    <td className="max-sm:col-start-2">
                       <Badge variant={ROLE_BADGE_VARIANT[member.role]}>
                         <Shield className="size-3 mr-1" />
                         {t(`members.role.${member.role}`)}
@@ -214,7 +211,7 @@ export function MemberTable({
 
                   {tab === "invitations" && (
                     <>
-                      <td className="p-3">
+                      <td className="max-sm:col-start-2">
                         <Badge variant={ROLE_BADGE_VARIANT[member.role]}>
                           <Shield className="size-3 mr-1" />
                           {t(`members.role.${member.role}`)}
@@ -233,54 +230,49 @@ export function MemberTable({
                   )}
 
                   {/* Actions */}
-                  <td className="p-3 text-right">
+                  <td
+                    className={
+                      tab === "members"
+                        ? "text-right max-sm:col-start-3 max-sm:row-start-1"
+                        : "text-right max-sm:col-span-2"
+                    }
+                  >
                     {tab === "members" && (
-                      <div className="flex items-center justify-end gap-2">
+                      <div className="flex flex-wrap items-center justify-end gap-2">
                         {isAdmin && !isSelf && (
                           <DropdownMenu>
                             <DropdownMenuTrigger
-                              render={
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className="size-8 p-0"
-                                />
-                              }
+                              render={<Button variant="ghost" size="sm" className="size-8 p-0" />}
                             >
                               {updatingRoleId === member.id ? (
                                 <Loader2 className="size-4 animate-spin" />
                               ) : (
                                 <MoreHorizontal className="size-4" />
                               )}
-                              <span className="sr-only">Actions</span>
+                              <span className="sr-only">{t("workspace.actions")}</span>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                               <DropdownMenuItem
                                 disabled={member.role === "admin"}
-                                onClick={() =>
-                                  handleRoleChange(member, "admin")
-                                }
+                                onClick={() => handleRoleChange(member, "admin")}
                               >
                                 {t("members.role.admin")}
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 disabled={member.role === "editor"}
-                                onClick={() =>
-                                  handleRoleChange(member, "editor")
-                                }
+                                onClick={() => handleRoleChange(member, "editor")}
                               >
                                 {t("members.role.editor")}
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 disabled={member.role === "viewer"}
-                                onClick={() =>
-                                  handleRoleChange(member, "viewer")
-                                }
+                                onClick={() => handleRoleChange(member, "viewer")}
                               >
                                 {t("members.role.viewer")}
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 variant="destructive"
+                                disabled={isRemoving}
                                 onClick={() => setRemoveTarget(member)}
                               >
                                 {t("members.actions.remove")}
@@ -292,16 +284,14 @@ export function MemberTable({
                     )}
 
                     {tab === "pending" && isAdmin && (
-                      <div className="flex items-center justify-end gap-2">
+                      <div className="flex flex-wrap items-center justify-end gap-2">
                         {/* Approve with role select */}
                         {approveState?.member.id === member.id ? (
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             <Select
                               value={approveState.role}
                               onValueChange={(v) =>
-                                setApproveState((s) =>
-                                  s ? { ...s, role: v as MembershipRole } : s
-                                )
+                                setApproveState((s) => (s ? { ...s, role: v as MembershipRole } : s))
                               }
                             >
                               <SelectTrigger size="sm" className="w-32">
@@ -310,32 +300,16 @@ export function MemberTable({
                                 </SelectValue>
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="admin">
-                                  {t("members.role.admin")}
-                                </SelectItem>
-                                <SelectItem value="editor">
-                                  {t("members.role.editor")}
-                                </SelectItem>
-                                <SelectItem value="viewer">
-                                  {t("members.role.viewer")}
-                                </SelectItem>
+                                <SelectItem value="admin">{t("members.role.admin")}</SelectItem>
+                                <SelectItem value="editor">{t("members.role.editor")}</SelectItem>
+                                <SelectItem value="viewer">{t("members.role.viewer")}</SelectItem>
                               </SelectContent>
                             </Select>
-                            <Button
-                              size="sm"
-                              onClick={handleApprove}
-                              disabled={isApproving}
-                            >
-                              {isApproving && (
-                                <Loader2 className="size-3 mr-1 animate-spin" />
-                              )}
+                            <Button size="sm" onClick={handleApprove} disabled={isApproving}>
+                              {isApproving && <Loader2 className="size-3 mr-1 animate-spin" />}
                               {t("members.actions.approve")}
                             </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => setApproveState(null)}
-                            >
+                            <Button size="sm" variant="ghost" onClick={() => setApproveState(null)}>
                               {t("common.cancel")}
                             </Button>
                           </div>
@@ -356,6 +330,7 @@ export function MemberTable({
                             <Button
                               size="sm"
                               variant="ghost"
+                              disabled={isRemoving}
                               onClick={() => setRemoveTarget(member)}
                             >
                               {t("members.actions.reject")}
@@ -369,6 +344,7 @@ export function MemberTable({
                       <Button
                         size="sm"
                         variant="ghost"
+                        disabled={isRemoving}
                         onClick={() => setRemoveTarget(member)}
                       >
                         {t("members.actions.cancelInvite")}

@@ -29,32 +29,24 @@ export function AvatarSection() {
         setUploadProgress(0);
 
         // 1. Get presigned URL
-        const { media_id, upload_url } = await mediaApi.requestUploadUrl(
-          token,
-          {
-            kind: "photo",
-            context: "user_profile",
-            filename: file.name,
-            content_type: file.type,
-            file_size: file.size,
-          }
-        );
+        const { media_id, upload_url } = await mediaApi.requestUploadUrl(token, {
+          kind: "photo",
+          context: "user_profile",
+          filename: file.name,
+          content_type: file.type,
+          file_size: file.size,
+        });
 
         // 2. Upload via XHR for progress
         await new Promise<void>((resolve, reject) => {
           const xhr = new XMLHttpRequest();
           xhr.upload.addEventListener("progress", (e) => {
-            if (e.lengthComputable)
-              setUploadProgress(Math.round((e.loaded / e.total) * 100));
+            if (e.lengthComputable) setUploadProgress(Math.round((e.loaded / e.total) * 100));
           });
           xhr.addEventListener("load", () =>
-            xhr.status >= 200 && xhr.status < 300
-              ? resolve()
-              : reject(new Error("Upload failed"))
+            xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error("Upload failed")),
           );
-          xhr.addEventListener("error", () =>
-            reject(new Error("Network error"))
-          );
+          xhr.addEventListener("error", () => reject(new Error("Network error")));
           xhr.open("PUT", upload_url);
           xhr.setRequestHeader("Content-Type", file.type);
           xhr.send(file);
@@ -89,12 +81,12 @@ export function AvatarSection() {
         toastError(err);
       }
     },
-    [token, setUser, t, toastError]
+    [token, setUser, t, toastError],
   );
 
   return (
     <Card>
-      <CardContent className="flex items-center gap-4 pt-6">
+      <CardContent className="flex flex-wrap items-center gap-5 wrap-anywhere">
         <AvatarUpload
           onFileSelected={handleFileSelected}
           currentUrl={user?.profile_photo?.medium_url}
@@ -105,9 +97,7 @@ export function AvatarSection() {
           <p className="font-medium">
             {user?.name} {user?.surname}
           </p>
-          <p className="text-sm text-muted-foreground">
-            {t("settings.avatar.change")}
-          </p>
+          <p className="text-sm text-muted-foreground">{t("settings.avatar.change")}</p>
         </div>
       </CardContent>
     </Card>

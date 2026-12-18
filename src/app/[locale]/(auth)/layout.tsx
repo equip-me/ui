@@ -1,19 +1,20 @@
-import Link from "next/link";
+import { Brand } from "@/components/layout/brand";
+import { LocaleSwitcher } from "@/components/layout/locale-switcher";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-muted/50 px-4 py-12">
-      <div className="w-full max-w-md">
-        {/* Logo */}
-        <Link href="/" className="mb-8 flex items-center justify-center gap-2">
-          <div className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground text-sm font-bold">
-            E
+    <div className="flex min-h-dvh flex-col bg-muted">
+      <header className="border-b bg-background">
+        <div className="market-container flex h-16 items-center justify-between lg:h-[76px]">
+          <Brand />
+          <div className="flex items-center gap-3">
+            <LocaleSwitcher />
+            <ThemeToggle />
           </div>
-          <span className="text-lg font-semibold tracking-tight">equip me</span>
-        </Link>
-
-        {children}
-      </div>
+        </div>
+      </header>
+      <main className="my-auto flex justify-center px-4 py-8 sm:py-12">{children}</main>
     </div>
   );
 }

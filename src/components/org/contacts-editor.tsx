@@ -1,6 +1,6 @@
 "use client";
 
-import { useFieldArray, Controller, type Control, type FieldErrors } from "react-hook-form";
+import { useFieldArray, Controller, useFormContext } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { Plus, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -8,12 +8,13 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { PhoneInput } from "@/components/shared/phone-input";
 
-interface ContactsEditorProps {
-  control: Control<any>;
-  errors: FieldErrors<any>;
-}
+import type { ContactsReplaceFormData } from "@/lib/validators/organization";
 
-export function ContactsEditor({ control, errors }: ContactsEditorProps) {
+export function ContactsEditor() {
+  const {
+    control,
+    formState: { errors },
+  } = useFormContext<ContactsReplaceFormData>();
   const t = useTranslations("orgCreate.contacts");
 
   const { fields, append, remove } = useFieldArray({
@@ -24,13 +25,10 @@ export function ContactsEditor({ control, errors }: ContactsEditorProps) {
   return (
     <div className="space-y-4">
       {fields.map((field, index) => {
-        const contactErrors = (errors.contacts as FieldErrors<any>[] | undefined)?.[index];
+        const contactErrors = errors.contacts?.[index];
 
         return (
-          <div
-            key={field.id}
-            className="rounded-lg border border-border p-4 space-y-4"
-          >
+          <div key={field.id} className="space-y-4 not-first:border-t not-first:pt-4">
             {/* Header — remove button only */}
             {fields.length > 1 && (
               <div className="flex justify-end">
@@ -49,9 +47,7 @@ export function ContactsEditor({ control, errors }: ContactsEditorProps) {
 
             {/* Display name */}
             <div className="space-y-1.5">
-              <Label htmlFor={`contacts-${index}-display-name`}>
-                {t("displayName")}
-              </Label>
+              <Label htmlFor={`contacts-${index}-display-name`}>{t("displayName")}</Label>
               <Controller
                 name={`contacts.${index}.display_name`}
                 control={control}
@@ -61,19 +57,14 @@ export function ContactsEditor({ control, errors }: ContactsEditorProps) {
                     type="text"
                     aria-invalid={!!contactErrors?.display_name}
                     aria-describedby={
-                      contactErrors?.display_name
-                        ? `contacts-${index}-display-name-error`
-                        : undefined
+                      contactErrors?.display_name ? `contacts-${index}-display-name-error` : undefined
                     }
                     {...field}
                   />
                 )}
               />
               {contactErrors?.display_name && (
-                <p
-                  id={`contacts-${index}-display-name-error`}
-                  className="text-xs text-destructive"
-                >
+                <p id={`contacts-${index}-display-name-error`} className="text-xs text-destructive">
                   {t(String(contactErrors.display_name.message))}
                 </p>
               )}
@@ -93,19 +84,12 @@ export function ContactsEditor({ control, errors }: ContactsEditorProps) {
                       value={field.value ?? ""}
                       onChange={field.onChange}
                       aria-invalid={!!contactErrors?.phone}
-                      aria-describedby={
-                        contactErrors?.phone
-                          ? `contacts-${index}-phone-error`
-                          : undefined
-                      }
+                      aria-describedby={contactErrors?.phone ? `contacts-${index}-phone-error` : undefined}
                     />
                   )}
                 />
                 {contactErrors?.phone && (
-                  <p
-                    id={`contacts-${index}-phone-error`}
-                    className="text-xs text-destructive"
-                  >
+                  <p id={`contacts-${index}-phone-error`} className="text-xs text-destructive">
                     {t(String(contactErrors.phone.message))}
                   </p>
                 )}
@@ -122,20 +106,13 @@ export function ContactsEditor({ control, errors }: ContactsEditorProps) {
                       id={`contacts-${index}-email`}
                       type="email"
                       aria-invalid={!!contactErrors?.email}
-                      aria-describedby={
-                        contactErrors?.email
-                          ? `contacts-${index}-email-error`
-                          : undefined
-                      }
+                      aria-describedby={contactErrors?.email ? `contacts-${index}-email-error` : undefined}
                       {...field}
                     />
                   )}
                 />
                 {contactErrors?.email && (
-                  <p
-                    id={`contacts-${index}-email-error`}
-                    className="text-xs text-destructive"
-                  >
+                  <p id={`contacts-${index}-email-error`} className="text-xs text-destructive">
                     {t(String(contactErrors.email.message))}
                   </p>
                 )}

@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -23,13 +25,7 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { cn, formatCost } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from "@/components/ui/select";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -84,19 +80,13 @@ export default function OrgListingsPage() {
       status: (status as ListingStatus) || undefined,
       category_id: categoryId || undefined,
     }),
-    [search, status, categoryId]
+    [search, status, categoryId],
   );
 
   const hasActiveFilters = !!(search || status || categoryId);
 
   // Infinite query
-  const {
-    data,
-    isLoading,
-    isFetchingNextPage,
-    hasNextPage,
-    fetchNextPage,
-  } = useInfiniteQuery({
+  const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } = useInfiniteQuery({
     queryKey: ["org-listings", orgId, queryParams],
     queryFn: ({ pageParam }) =>
       listingsApi.orgList(token!, orgId, {
@@ -105,15 +95,11 @@ export default function OrgListingsPage() {
         limit: 20,
       }),
     initialPageParam: null as string | null,
-    getNextPageParam: (lastPage) =>
-      lastPage.has_more ? lastPage.next_cursor : undefined,
+    getNextPageParam: (lastPage) => (lastPage.has_more ? lastPage.next_cursor : undefined),
     enabled: !!token && !!orgId,
   });
 
-  const listings = useMemo<ListingRead[]>(
-    () => data?.pages.flatMap((p) => p.items) ?? [],
-    [data]
-  );
+  const listings = useMemo<ListingRead[]>(() => data?.pages.flatMap((p) => p.items) ?? [], [data]);
 
   // Status change handler
   const handleStatusChange = useCallback(
@@ -127,7 +113,7 @@ export default function OrgListingsPage() {
         toastError(err, t("errors.serverError"));
       }
     },
-    [token, orgId, queryClient, t, toastError]
+    [token, orgId, queryClient, t, toastError],
   );
 
   // Delete handler
@@ -154,12 +140,10 @@ export default function OrgListingsPage() {
   }, []);
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="workspace">
       {/* Header */}
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {t("orgListings.title")}
-        </h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="page-title">{t("orgListings.title")}</h1>
         {canEdit && (
           <Link href={`/${locale}/org/listings/new`} className={cn(buttonVariants(), "gap-2")}>
             <Plus className="size-4" />
@@ -169,23 +153,23 @@ export default function OrgListingsPage() {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-3">
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_11rem]">
         <div className="relative flex-1">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
           <Input
-            className="pl-8"
+            className="pl-10"
+            aria-label={t("orgListings.search.placeholder")}
             placeholder={t("orgListings.search.placeholder")}
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
           />
         </div>
-        <Select
-          value={categoryId || null}
-          onValueChange={(v) => setCategoryId(v ?? "")}
-        >
+        <Select value={categoryId || null} onValueChange={(v) => setCategoryId(v ?? "")}>
           <SelectTrigger className="w-full sm:w-48">
             <SelectValue placeholder={t("orgListings.filter.allCategories")}>
-              {categoryId ? categories.find((c) => c.id === categoryId)?.name ?? categoryId : t("orgListings.filter.allCategories")}
+              {categoryId
+                ? (categories.find((c) => c.id === categoryId)?.name ?? categoryId)
+                : t("orgListings.filter.allCategories")}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -197,10 +181,7 @@ export default function OrgListingsPage() {
             ))}
           </SelectContent>
         </Select>
-        <Select
-          value={status || null}
-          onValueChange={(v) => setStatus((v ?? "") as ListingStatus | "")}
-        >
+        <Select value={status || null} onValueChange={(v) => setStatus((v ?? "") as ListingStatus | "")}>
           <SelectTrigger className="w-full sm:w-44">
             <SelectValue placeholder={t("orgListings.filter.allStatuses")}>
               {status ? t(`orgListings.status.${status}`) : t("orgListings.filter.allStatuses")}
@@ -229,18 +210,23 @@ export default function OrgListingsPage() {
           <EmptyState
             message={t("orgListings.empty")}
             ctaLabel={canEdit ? t("orgListings.create") : undefined}
-            onCtaClick={
-              canEdit
-                ? () => router.push(`/${locale}/org/listings/new`)
-                : undefined
-            }
+            onCtaClick={canEdit ? () => router.push(`/${locale}/org/listings/new`) : undefined}
           />
         )
       ) : (
         <>
           {/* Desktop table */}
-          <div className="hidden md:block rounded-lg border overflow-hidden">
-            <table className="w-full text-sm">
+          <div className="table-frame hidden md:block">
+            <table>
+              <thead>
+                <tr>
+                  <th colSpan={2}>{t("orgOrders.columns.listing")}</th>
+                  <th>{t("listingForm.category")}</th>
+                  <th>{t("market.price")}</th>
+                  <th>{t("orgOrders.columns.status")}</th>
+                  <th aria-label={t("workspace.actions")} />
+                </tr>
+              </thead>
               <tbody className="divide-y">
                 {listings.map((listing) => (
                   <tr
@@ -249,26 +235,35 @@ export default function OrgListingsPage() {
                     onClick={() => router.push(`/${locale}/org/listings/${listing.id}`)}
                   >
                     {/* Thumbnail */}
-                    <td className="p-3 w-14">
+                    <td className="w-24">
                       {listing.photos[0]?.small_url ? (
-                        <img
+                        <Image
+                          width={64}
+                          height={48}
+                          unoptimized
                           src={listing.photos[0].small_url}
                           alt={listing.name}
-                          className="size-10 rounded object-cover"
+                          className="h-12 w-16 min-w-16 rounded-lg object-cover"
                         />
                       ) : (
-                        <EquipmentPlaceholder className="size-10 rounded" />
+                        <EquipmentPlaceholder className="h-12 w-16 min-w-16 rounded-lg" />
                       )}
                     </td>
                     {/* Name */}
-                    <td className="p-3 font-medium">{listing.name}</td>
-                    {/* Category */}
-                    <td className="p-3 text-muted-foreground">
-                      {listing.category.name}
+                    <td className="font-semibold wrap-anywhere">
+                      <Link
+                        className="hover:text-primary"
+                        onClick={(event) => event.stopPropagation()}
+                        href={`/${locale}/org/listings/${listing.id}`}
+                      >
+                        {listing.name}
+                      </Link>
                     </td>
+                    {/* Category */}
+                    <td className="text-muted-foreground wrap-anywhere">{listing.category.name}</td>
                     {/* Price */}
-                    <td className="p-3 whitespace-nowrap">
-                      {formatCost(listing.price)} / {t("catalog.perDay")}
+                    <td className="font-semibold whitespace-nowrap tabular-nums">
+                      {formatCost(listing.price)} ₽
                     </td>
                     {/* Status */}
                     <td className="p-3" onClick={(e) => e.stopPropagation()}>
@@ -279,21 +274,17 @@ export default function OrgListingsPage() {
                       />
                     </td>
                     {/* Actions */}
-                    <td className="p-3 w-10" onClick={(e) => e.stopPropagation()}>
+                    <td className="w-10" onClick={(e) => e.stopPropagation()}>
                       <DropdownMenu>
                         <DropdownMenuTrigger
-                          render={
-                            <Button variant="ghost" size="sm" className="size-8 p-0" />
-                          }
+                          render={<Button variant="ghost" size="sm" className="size-8 p-0" />}
                         >
                           <MoreHorizontal className="size-4" />
-                          <span className="sr-only">Actions</span>
+                          <span className="sr-only">{t("workspace.actions")}</span>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem
-                            onClick={() =>
-                              router.push(`/${locale}/org/listings/${listing.id}`)
-                            }
+                            onClick={() => router.push(`/${locale}/org/listings/${listing.id}`)}
                           >
                             <Pencil className="size-4 mr-2" />
                             {t("orgListings.actions.edit")}
@@ -301,6 +292,7 @@ export default function OrgListingsPage() {
                           {canEdit && (
                             <DropdownMenuItem
                               variant="destructive"
+                              disabled={isDeleting}
                               onClick={() => setDeleteTargetId(listing.id)}
                             >
                               <Trash2 className="size-4 mr-2" />
@@ -317,28 +309,51 @@ export default function OrgListingsPage() {
           </div>
 
           {/* Mobile cards */}
-          <div className="md:hidden space-y-2">
+          <div className="md:hidden space-y-3">
             {listings.map((listing) => (
               <div
                 key={listing.id}
-                className="rounded-lg border p-4 cursor-pointer hover:bg-muted/40 transition-colors"
-                onClick={() =>
-                  router.push(`/${locale}/org/listings/${listing.id}`)
-                }
+                className="rounded-xl border bg-background p-4 cursor-pointer hover:bg-muted/40 transition-colors"
+                onClick={() => router.push(`/${locale}/org/listings/${listing.id}`)}
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="font-medium truncate">{listing.name}</p>
-                    <p className="text-sm text-muted-foreground mt-0.5">
-                      {listing.category.name} &middot;{" "}
-                      {formatCost(listing.price)} / {t("catalog.perDay")}
+                <div className="flex flex-col gap-3">
+                  <Link
+                    href={`/${locale}/org/listings/${listing.id}`}
+                    onClick={(event) => event.stopPropagation()}
+                    className="flex items-start gap-3"
+                  >
+                    {listing.photos[0]?.small_url ? (
+                      <Image
+                        width={64}
+                        height={52}
+                        unoptimized
+                        src={listing.photos[0].small_url}
+                        alt=""
+                        className="h-13 w-16 shrink-0 rounded-lg object-cover"
+                      />
+                    ) : (
+                      <EquipmentPlaceholder className="h-13 w-16 shrink-0 rounded-lg" />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold wrap-anywhere">{listing.name}</p>
+                      <p className="mt-1 text-sm text-muted-foreground wrap-anywhere">
+                        {listing.category.name}
+                      </p>
+                    </div>
+                  </Link>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+                    <p className="font-semibold tabular-nums">
+                      {formatCost(listing.price)} ₽{" "}
+                      <span className="text-sm font-normal text-muted-foreground">{t("market.daily")}</span>
                     </p>
+                    <div onClick={(e) => e.stopPropagation()}>
+                      <ListingStatusSelect
+                        currentStatus={listing.status}
+                        onStatusChange={(s) => handleStatusChange(listing.id, s)}
+                        disabled={!canEdit}
+                      />
+                    </div>
                   </div>
-                  <ListingStatusSelect
-                    currentStatus={listing.status}
-                    onStatusChange={(s) => handleStatusChange(listing.id, s)}
-                    disabled={!canEdit}
-                  />
                 </div>
               </div>
             ))}
@@ -347,14 +362,8 @@ export default function OrgListingsPage() {
           {/* Load more */}
           {hasNextPage && (
             <div className="flex justify-center pt-2">
-              <Button
-                variant="outline"
-                onClick={() => fetchNextPage()}
-                disabled={isFetchingNextPage}
-              >
-                {isFetchingNextPage ? (
-                  <Loader2 className="size-4 mr-2 animate-spin" />
-                ) : null}
+              <Button variant="outline" onClick={() => fetchNextPage()} disabled={isFetchingNextPage}>
+                {isFetchingNextPage ? <Loader2 className="size-4 mr-2 animate-spin" /> : null}
                 {t("common.loadMore")}
               </Button>
             </div>
@@ -381,7 +390,7 @@ function SkeletonRows() {
     <div className="space-y-2">
       {Array.from({ length: 6 }).map((_, i) => (
         <div key={i} className="flex items-center gap-4 p-3 rounded-lg border">
-          <Skeleton className="size-10 rounded shrink-0" />
+          <Skeleton className="h-12 w-16 min-w-16 rounded-lg shrink-0" />
           <Skeleton className="h-4 flex-1" />
           <Skeleton className="h-4 w-24" />
           <Skeleton className="h-4 w-20" />

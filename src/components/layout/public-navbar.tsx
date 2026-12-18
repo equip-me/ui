@@ -6,8 +6,17 @@ import { Brand } from "./brand";
 import Link from "next/link";
 import { useTranslations, useLocale } from "next-intl";
 import {
-  Menu, X, Home, Search, ShoppingBag, Settings, LayoutDashboard,
-  Building2, UserPlus, Bell, LogOut,
+  Menu,
+  X,
+  Home,
+  Search,
+  ShoppingBag,
+  Settings,
+  LayoutDashboard,
+  Building2,
+  UserPlus,
+  Bell,
+  LogOut,
 } from "lucide-react";
 import { useAuthStore } from "@/lib/stores/auth-store";
 import { useAuth } from "@/lib/hooks/use-auth";
@@ -15,13 +24,7 @@ import { useQuery } from "@tanstack/react-query";
 import { usersApi } from "@/lib/api/users";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/utils";
-import {
-  Sheet,
-  SheetTrigger,
-  SheetTitle,
-  SheetContent,
-  SheetClose,
-} from "@/components/ui/sheet";
+import { Sheet, SheetTrigger, SheetTitle, SheetContent, SheetClose } from "@/components/ui/sheet";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { NotificationBell } from "@/components/layout/notification-bell";
@@ -35,32 +38,26 @@ const navLinks = [
   { href: "/orders", labelKey: "nav.orders" as const, authRequired: true },
 ] as const;
 
-export function PublicNavbar({ market }: { market: boolean }) {
+export function PublicNavbar() {
   const pathname = usePathname();
-  const locale = useLocale();
+  const activePath = "/" + (pathname.split("/")[2] ?? "");
   const t = useTranslations();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border bg-background">
-      <div className={market
-        ? "market-container flex h-16 items-center justify-between lg:h-[76px]"
-        : "mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6"}>
+      <div className="market-container flex h-16 items-center justify-between lg:h-[76px]">
         {/* Logo */}
-        <Brand market={market} />
+        <Brand />
 
         {/* Desktop nav */}
-        <nav className={market
-          ? "ml-12 mr-auto hidden h-full items-center gap-7 lg:flex xl:ml-20 xl:gap-9"
-          : "hidden items-center gap-6 md:flex"}>
+        <nav className="ml-12 mr-auto hidden h-full items-center gap-7 lg:flex xl:ml-20 xl:gap-9">
           {navLinks.map(({ href, labelKey, ...rest }) => (
             <Link
               key={href}
               href={"authRequired" in rest && !isAuthenticated ? "/login" : href}
-              aria-current={pathname === `/${locale}${href === "/" ? "" : href}` ? "page" : undefined}
-              className={market
-                ? "flex h-full items-center border-b-[3px] border-transparent pt-[3px] text-[15px] font-medium hover:text-primary aria-[current=page]:border-primary aria-[current=page]:text-primary"
-                : "text-sm text-muted-foreground hover:text-foreground transition-colors"}
+              aria-current={activePath === href ? "page" : undefined}
+              className="flex h-full items-center border-b-[3px] border-transparent pt-[3px] text-[15px] font-medium hover:text-primary aria-[current=page]:border-primary aria-[current=page]:text-primary"
             >
               {t(labelKey)}
             </Link>
@@ -68,7 +65,7 @@ export function PublicNavbar({ market }: { market: boolean }) {
         </nav>
 
         {/* Desktop right */}
-        <div className={cn("hidden items-center gap-3", market ? "lg:flex" : "md:flex")}>
+        <div className="hidden items-center gap-3 lg:flex">
           <LocaleSwitcher />
           <ThemeToggle />
           {isAuthenticated ? (
@@ -78,20 +75,34 @@ export function PublicNavbar({ market }: { market: boolean }) {
             </>
           ) : (
             <>
-              <Link href="/login" className={cn(buttonVariants({ variant: "ghost", size: "sm" }), market && "h-10 px-3 text-sm")}>
+              <Link
+                href="/login"
+                className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "h-10 px-3 text-sm")}
+              >
                 {t("auth.login")}
               </Link>
-              <Link href="/register" className={cn(buttonVariants({ size: "sm" }), "bg-primary text-primary-foreground hover:bg-primary/90", market && "h-10 px-5 text-sm")}>
-                {market ? t("market.register") : t("auth.register")}
+              <Link
+                href="/register"
+                className={cn(
+                  buttonVariants({ size: "sm" }),
+                  "bg-primary text-primary-foreground hover:bg-primary/90",
+                  "h-10 px-5 text-sm",
+                )}
+              >
+                {t("market.register")}
               </Link>
             </>
           )}
         </div>
 
         {/* Mobile hamburger */}
-        <div className={market ? "flex items-center gap-5 lg:hidden" : "flex md:hidden"}>
-          {market && !isAuthenticated && <Link href="/login" className="text-sm font-medium">{t("auth.login")}</Link>}
-          <MobileDrawer market={market} />
+        <div className="flex items-center gap-5 lg:hidden">
+          {!isAuthenticated && (
+            <Link href="/login" className="text-sm font-medium">
+              {t("auth.login")}
+            </Link>
+          )}
+          <MobileDrawer />
         </div>
       </div>
     </header>
@@ -99,9 +110,9 @@ export function PublicNavbar({ market }: { market: boolean }) {
 }
 
 const navItemClass =
-  "flex items-center gap-3 rounded-md px-3 py-2 text-sm text-foreground hover:bg-muted hover:text-foreground transition-colors";
+  "flex items-center gap-3 rounded-md px-3 py-3 text-sm font-medium text-foreground hover:bg-muted hover:text-foreground transition-colors";
 
-function MobileDrawer({ market }: { market: boolean }) {
+function MobileDrawer() {
   const t = useTranslations();
   const locale = useLocale();
   const [open, setOpen] = useState(false);
@@ -129,12 +140,12 @@ function MobileDrawer({ market }: { market: boolean }) {
         >
           <Menu className="size-5" />
         </SheetTrigger>
-        <SheetContent side="right" showCloseButton={false} className={cn("w-72 p-0", market && "market")}>
+        <SheetContent side="right" showCloseButton={false} className={"w-80 p-0"}>
           <SheetTitle className="sr-only">{t("common.appName")}</SheetTitle>
           <div className="flex h-full flex-col">
             {/* Header */}
             <div className="flex items-center justify-between border-b border-border px-4 py-3">
-              <Brand market={market} />
+              <Brand onClick={close} />
               <SheetClose className="inline-flex size-8 items-center justify-center rounded-lg hover:bg-muted transition-colors">
                 <X className="size-4" />
                 <span className="sr-only">{t("nav.close")}</span>
@@ -166,7 +177,11 @@ function MobileDrawer({ market }: { market: boolean }) {
                 <Building2 className="size-4 shrink-0" />
                 {t("nav.organizations")}
               </Link>
-              <Link href={isAuthenticated ? `/${locale}/orders` : `/${locale}/login`} onClick={close} className={navItemClass}>
+              <Link
+                href={isAuthenticated ? `/${locale}/orders` : `/${locale}/login`}
+                onClick={close}
+                className={navItemClass}
+              >
                 <ShoppingBag className="size-4 shrink-0" />
                 {t("nav.orders")}
               </Link>
@@ -191,7 +206,10 @@ function MobileDrawer({ market }: { market: boolean }) {
                   </Link>
                   <button
                     type="button"
-                    onClick={() => { close(); setJoinOpen(true); }}
+                    onClick={() => {
+                      close();
+                      setJoinOpen(true);
+                    }}
                     className={cn(navItemClass, "w-full text-left")}
                   >
                     <UserPlus className="size-4 shrink-0" />
@@ -207,8 +225,14 @@ function MobileDrawer({ market }: { market: boolean }) {
                   <div className="my-2 border-t border-border" />
                   <button
                     type="button"
-                    onClick={() => { close(); logout(); }}
-                    className={cn(navItemClass, "w-full text-left text-destructive hover:bg-destructive/10 hover:text-destructive")}
+                    onClick={() => {
+                      close();
+                      logout();
+                    }}
+                    className={cn(
+                      navItemClass,
+                      "w-full text-left text-destructive hover:bg-destructive/10 hover:text-destructive",
+                    )}
                   >
                     <LogOut className="size-4 shrink-0" />
                     {t("nav.logout")}
@@ -230,9 +254,12 @@ function MobileDrawer({ market }: { market: boolean }) {
                     <Link
                       href={`/${locale}/register`}
                       onClick={close}
-                      className={cn(buttonVariants({ size: "sm" }), "w-full bg-primary text-primary-foreground hover:bg-primary/90")}
+                      className={cn(
+                        buttonVariants({ size: "sm" }),
+                        "w-full bg-primary text-primary-foreground hover:bg-primary/90",
+                      )}
                     >
-                      {market ? t("market.register") : t("auth.register")}
+                      {t("market.register")}
                     </Link>
                   </div>
                 </>

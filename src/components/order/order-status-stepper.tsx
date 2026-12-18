@@ -6,20 +6,9 @@ import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { OrderStatus } from "@/types/order";
 
-const FLOW_STEPS: OrderStatus[] = [
-  "pending",
-  "offered",
-  "accepted",
-  "confirmed",
-  "active",
-  "finished",
-];
+const FLOW_STEPS: OrderStatus[] = ["pending", "offered", "accepted", "confirmed", "active", "finished"];
 
-const TERMINAL_STATUSES: OrderStatus[] = [
-  "canceled_by_user",
-  "canceled_by_organization",
-  "expired",
-];
+const TERMINAL_STATUSES: OrderStatus[] = ["canceled_by_user", "canceled_by_organization", "expired"];
 
 interface OrderStatusStepperProps {
   status: OrderStatus;
@@ -33,30 +22,32 @@ export function OrderStatusStepper({ status }: OrderStatusStepperProps) {
   return (
     <div className="w-full">
       {/* Desktop */}
-      <div className="hidden sm:flex items-start">
+      <div className="hidden lg:flex items-start">
         {FLOW_STEPS.map((step, i) => {
           const isCompleted = !isTerminal && currentIndex > i;
           const isCurrent = !isTerminal && currentIndex === i;
 
           return (
             <React.Fragment key={step}>
-              <div className="flex flex-col items-center gap-1.5">
+              <div className="flex min-w-0 flex-col items-center gap-1.5">
                 <div
                   className={cn(
                     "flex size-7 items-center justify-center rounded-full border-2 text-xs font-medium transition-colors",
-                    (isCompleted || isCurrent) && !isTerminal && "border-foreground bg-foreground text-background",
+                    (isCompleted || isCurrent) &&
+                      !isTerminal &&
+                      "border-primary bg-primary text-primary-foreground",
                     !isCompleted && !isCurrent && "border-border text-muted-foreground",
-                    isTerminal && "border-border text-muted-foreground"
+                    isTerminal && "border-border text-muted-foreground",
                   )}
                 >
                   {isCompleted ? <Check className="size-3.5" /> : i + 1}
                 </div>
                 <span
                   className={cn(
-                    "text-[11px] whitespace-nowrap",
+                    "text-xs text-center",
                     (isCompleted || isCurrent) && !isTerminal
-                      ? "font-medium text-foreground"
-                      : "text-muted-foreground"
+                      ? "font-medium text-primary"
+                      : "text-muted-foreground",
                   )}
                 >
                   {t(step)}
@@ -66,7 +57,7 @@ export function OrderStatusStepper({ status }: OrderStatusStepperProps) {
                 <div
                   className={cn(
                     "h-0.5 flex-1 mx-2 mt-3.5",
-                    !isTerminal && currentIndex > i ? "bg-foreground" : "bg-border"
+                    !isTerminal && currentIndex > i ? "bg-primary" : "bg-border",
                   )}
                 />
               )}
@@ -76,11 +67,11 @@ export function OrderStatusStepper({ status }: OrderStatusStepperProps) {
         {isTerminal && (
           <>
             <div className="h-0.5 flex-1 mx-2 mt-3.5 bg-red-300 dark:bg-red-800" />
-            <div className="flex flex-col items-center gap-1.5">
+            <div className="flex min-w-0 flex-col items-center gap-1.5">
               <div className="flex size-7 items-center justify-center rounded-full border-2 border-red-500 dark:border-red-400 bg-red-50 dark:bg-red-900/20 text-xs font-medium text-red-600 dark:text-red-400">
                 ✕
               </div>
-              <span className="text-[11px] whitespace-nowrap font-medium text-red-600 dark:text-red-400">
+              <span className="text-xs text-center font-medium text-red-600 dark:text-red-400">
                 {t(status)}
               </span>
             </div>
@@ -89,19 +80,24 @@ export function OrderStatusStepper({ status }: OrderStatusStepperProps) {
       </div>
 
       {/* Mobile — compact */}
-      <div className="sm:hidden flex items-center gap-3 justify-end">
+      <div className="flex items-center gap-3 lg:hidden">
         <div
           className={cn(
             "flex size-8 items-center justify-center rounded-full border-2 text-xs font-bold",
             isTerminal
               ? "border-red-500 dark:border-red-400 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400"
-              : "border-foreground bg-foreground text-background"
+              : "border-primary bg-primary text-primary-foreground",
           )}
         >
           {isTerminal ? "✕" : currentIndex + 1}
         </div>
         <div className="flex flex-col">
-          <span className={cn("text-sm font-medium", isTerminal ? "text-red-600 dark:text-red-400" : "text-foreground")}>
+          <span
+            className={cn(
+              "text-sm font-medium",
+              isTerminal ? "text-red-600 dark:text-red-400" : "text-foreground",
+            )}
+          >
             {t(status)}
           </span>
           {!isTerminal && (

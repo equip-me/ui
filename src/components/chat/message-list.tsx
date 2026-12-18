@@ -58,9 +58,7 @@ export function MessageList({
 
   useEffect(() => {
     if (!isAtBottomRef.current) return;
-    const lastOtherMessage = [...messages]
-      .reverse()
-      .find((m) => m.side !== currentSide && !m.read_at);
+    const lastOtherMessage = [...messages].reverse().find((m) => m.side !== currentSide && !m.read_at);
     if (lastOtherMessage) {
       onMessagesViewed(lastOtherMessage.id);
     }
@@ -85,7 +83,7 @@ export function MessageList({
   return (
     <div
       ref={scrollRef}
-      className="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-1.5"
+      className="flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-3"
       onScroll={handleScroll}
     >
       {hasMore && (
@@ -103,18 +101,10 @@ export function MessageList({
 
       {messages.map((msg, i) => {
         if (msg.message_type === "notification") {
-          return (
-            <NotificationBanner
-              key={msg.id}
-              message={msg}
-              translationPrefix={translationPrefix}
-            />
-          );
+          return <NotificationBanner key={msg.id} message={msg} translationPrefix={translationPrefix} />;
         }
         const prev = messages[i - 1];
-        const isGrouped = prev != null
-          && prev.message_type === "user"
-          && prev.side === msg.side;
+        const isGrouped = prev != null && prev.message_type === "user" && prev.side === msg.side;
         return (
           <MessageBubble
             key={msg.id}
@@ -128,11 +118,7 @@ export function MessageList({
       })}
 
       {pendingMessages.map((msg) => (
-        <PendingBubble
-          key={msg.tempId}
-          message={msg}
-          translationPrefix={translationPrefix}
-        />
+        <PendingBubble key={msg.tempId} message={msg} translationPrefix={translationPrefix} />
       ))}
 
       {otherSideTyping && <TypingIndicator translationPrefix={translationPrefix} />}

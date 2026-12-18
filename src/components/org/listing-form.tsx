@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useForm, Controller } from "react-hook-form";
+import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
@@ -13,18 +14,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 type SpecItem = { key: string; value: string };
 
-type ListingFormValues = ListingFormData & {
-  specifications_list: SpecItem[];
-};
+const formSchema = listingSchema.extend({
+  specifications_list: z.array(z.object({ key: z.string(), value: z.string() })),
+});
+export type ListingFormInput = z.input<typeof formSchema>;
+export type ListingFormOutput = z.output<typeof formSchema>;
 
 export interface ListingFormProps {
   mode: "create" | "edit";
@@ -65,8 +63,8 @@ export function ListingForm({
     handleSubmit,
     control,
     formState: { errors },
-  } = useForm<ListingFormValues>({
-    resolver: zodResolver(listingSchema) as any,
+  } = useForm<ListingFormInput, unknown, ListingFormOutput>({
+    resolver: zodResolver(formSchema),
     defaultValues: {
       name: "",
       category_id: "",
@@ -83,9 +81,9 @@ export function ListingForm({
     },
   });
 
-  async function handleFormSubmit(data: ListingFormValues) {
+  async function handleFormSubmit(data: ListingFormOutput) {
     const specs: Record<string, string> = {};
-    for (const { key, value } of data.specifications_list ?? []) {
+    for (const { key, value } of data.specifications_list) {
       if (key.trim() && value.trim()) {
         specs[key.trim()] = value.trim();
       }
@@ -113,38 +111,27 @@ export function ListingForm({
   }
 
   return (
-    <form
-      onSubmit={handleSubmit(handleFormSubmit)}
-      className="max-w-2xl space-y-4"
-    >
-      {/* Basic Info */}
-      <Card>
+    <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-6">
+      <h1 className="page-title">{mode === "create" ? t("createTitle") : t("editTitle")}</h1>
+      <Card className="overflow-visible">
         <CardHeader>
-          <CardTitle>
-            {mode === "create" ? t("createTitle") : t("editTitle")}
-          </CardTitle>
+          <CardTitle>{t("basic")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           {/* Name */}
           <div className="space-y-1.5">
             <Label htmlFor="name">{t("name")}</Label>
-            <Input
-              id="name"
-              aria-invalid={!!errors.name}
-              {...register("name")}
-            />
+            <Input id="name" aria-invalid={!!errors.name} {...register("name")} />
             {errors.name && (
               <p className="text-xs text-destructive">
-                {errors.name.message
-                  ? t(`validation.${errors.name.message}` as any)
-                  : null}
+                {errors.name.message ? t(`validation.${errors.name.message}`) : null}
               </p>
             )}
           </div>
 
           {/* Category */}
           <div className="space-y-1.5">
-            <Label>{t("category")}</Label>
+            <Label htmlFor="listing-category">{t("category")}</Label>
             <Controller
               name="category_id"
               control={control}
@@ -154,9 +141,7 @@ export function ListingForm({
                   onChange={field.onChange}
                   orgId={orgId}
                   error={
-                    errors.category_id?.message
-                      ? t(`validation.${errors.category_id.message}` as any)
-                      : undefined
+                    errors.category_id?.message ? t(`validation.${errors.category_id.message}`) : undefined
                   }
                 />
               )}
@@ -173,18 +158,16 @@ export function ListingForm({
                 min={0}
                 step={1}
                 aria-invalid={!!errors.price}
-                className="w-40"
+                className="w-40 font-medium"
                 {...register("price", { valueAsNumber: true })}
               />
-              <span className="text-sm text-muted-foreground">
-                {t("pricePerDay")}
-              </span>
+              <span className="text-sm text-muted-foreground">{t("pricePerDay")}</span>
             </div>
             {errors.price && (
               <p className="text-xs text-destructive">
-                {errors.price.message
-                  ? t(`validation.${errors.price.message}` as any)
-                  : null}
+                {errors.price.type === "invalid_type"
+                  ? t("validation.priceRequired")
+                  : t("validation.pricePositive")}
               </p>
             )}
           </div>
@@ -198,8 +181,9 @@ export function ListingForm({
         </CardHeader>
         <CardContent className="space-y-1.5">
           <textarea
+            aria-label={t("description")}
             rows={5}
-            className="w-full rounded-lg border border-input bg-transparent px-2.5 py-1.5 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 resize-y"
+            className="w-full rounded-lg border border-input bg-background p-3 text-base md:text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 resize-y"
             {...register("description")}
           />
           <p className="text-xs text-muted-foreground">{t("descriptionHint")}</p>
@@ -212,7 +196,7 @@ export function ListingForm({
           <CardTitle>{t("specs.title")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <SpecsEditor control={control as any} />
+          <SpecsEditor control={control} />
         </CardContent>
       </Card>
 
@@ -221,7 +205,7 @@ export function ListingForm({
         <CardHeader>
           <CardTitle>{t("flags.title")}</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent className="grid gap-4 sm:grid-cols-2">
           {FLAG_FIELDS.map(({ name, labelKey }) => (
             <div key={name} className="flex items-center gap-2">
               <Controller
@@ -236,7 +220,7 @@ export function ListingForm({
                 )}
               />
               <Label htmlFor={name} className="cursor-pointer font-normal">
-                {t(labelKey as any)}
+                {t(labelKey)}
               </Label>
             </div>
           ))}
@@ -249,16 +233,12 @@ export function ListingForm({
           <CardTitle>{t("photos.title")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <PhotoGrid
-            photos={photos}
-            onChange={handlePhotosChange}
-            maxPhotos={10}
-          />
+          <PhotoGrid photos={photos} onChange={handlePhotosChange} maxPhotos={10} />
         </CardContent>
       </Card>
 
       {/* Submit */}
-      <Button type="submit" disabled={isSubmitting} className="w-full">
+      <Button type="submit" disabled={isSubmitting} className="h-12 w-full sm:w-auto sm:px-10">
         {isSubmitting && <Loader2 className="size-4 mr-2 animate-spin" />}
         {t("save")}
       </Button>

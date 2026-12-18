@@ -6,13 +6,10 @@ import { useLocale, useTranslations } from "next-intl";
 import { LayoutGrid, Users, Settings, Menu, ShoppingBag } from "lucide-react";
 import { useState } from "react";
 import { useOrgGuard } from "@/lib/hooks/use-org-guard";
-import {
-  Sheet,
-  SheetTrigger,
-  SheetContent,
-  SheetClose,
-} from "@/components/ui/sheet";
+import { Sheet, SheetTrigger, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Brand } from "./brand";
+import { LocaleSwitcher } from "./locale-switcher";
 import { OrgSwitcher } from "./org-switcher";
 
 function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
@@ -50,84 +47,65 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
 
   return (
     <div className="flex h-full flex-col">
-      {/* Logo — link to home */}
-      <Link href={`/${locale}`} onClick={onNavClick} className="flex items-center gap-2 border-b border-border px-4 py-4">
-        <span className="flex size-7 items-center justify-center rounded bg-primary text-primary-foreground text-sm font-bold leading-none">
-          E
-        </span>
-        <span className="text-sm font-semibold tracking-tight text-foreground">
-          equip me
-        </span>
-      </Link>
-
+      <div className="flex h-[76px] shrink-0 items-center border-b px-6">
+        <Brand onClick={onNavClick} />
+      </div>
+      <OrgSwitcher />
       {/* Nav links */}
-      <nav className="flex-1 space-y-0.5 px-3 pt-4">
+      <nav className="flex-1 space-y-1 px-4 py-5">
         {navLinks.map(({ href, label, icon: Icon }) => {
           const isActive = pathname === href || pathname.startsWith(href + "/");
           return (
             <Link
               key={href}
+              aria-current={isActive ? "page" : undefined}
               href={href}
               onClick={onNavClick}
               className={[
-                "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors",
+                "flex items-center gap-3 rounded-lg px-4 py-3 text-[15px] font-medium transition-colors",
                 isActive
-                  ? "bg-muted font-medium text-foreground"
-                  : "text-muted-foreground hover:bg-muted/50",
+                  ? "bg-primary/10 text-primary"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
               ].join(" ")}
             >
-              <Icon className="size-4 shrink-0" />
+              <Icon className="size-[18px] shrink-0" />
               {label}
             </Link>
           );
         })}
       </nav>
 
-      {/* Theme toggle */}
-      <div className="px-3 pb-1">
+      <div className="flex items-center justify-between border-t px-6 py-4">
+        <LocaleSwitcher />
         <ThemeToggle />
       </div>
-
-      {/* Org switcher */}
-      <OrgSwitcher />
     </div>
   );
 }
 
 export function OrgSidebar() {
   const [open, setOpen] = useState(false);
-  const locale = useLocale();
-
+  const t = useTranslations();
   return (
     <>
-      {/* Desktop sidebar */}
-      <aside className="hidden w-60 shrink-0 border-r border-border bg-background lg:block h-screen sticky top-0 overflow-y-auto">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 overflow-y-auto border-r bg-background xl:block">
         <SidebarContent />
       </aside>
-
-      {/* Mobile fixed header */}
-      <div className="fixed inset-x-0 top-0 z-40 flex h-14 items-center gap-3 border-b border-border bg-background px-4 lg:hidden">
+      <header className="fixed inset-x-0 top-0 z-40 flex h-16 items-center justify-between border-b bg-background px-4 xl:hidden">
+        <Brand />
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger
-            aria-label="Open menu"
-            className="rounded-md p-1.5 text-muted-foreground hover:bg-muted/50 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label={t("nav.menu")}
+            className="grid size-10 place-items-center rounded-lg hover:bg-muted"
           >
-            <Menu className="size-5" />
+            <Menu size={21} />
           </SheetTrigger>
-          <SheetContent side="left" showCloseButton={false} className="w-60 p-0">
+          <SheetContent side="left" className="w-72 overflow-y-auto p-0">
+            <SheetTitle className="sr-only">{t("nav.dashboard")}</SheetTitle>
             <SidebarContent onNavClick={() => setOpen(false)} />
           </SheetContent>
         </Sheet>
-        <Link href={`/${locale}`} className="flex items-center gap-2">
-          <span className="flex size-7 items-center justify-center rounded bg-primary text-primary-foreground text-sm font-bold leading-none">
-            E
-          </span>
-          <span className="text-sm font-semibold tracking-tight text-foreground">
-            equip me
-          </span>
-        </Link>
-      </div>
-
+      </header>
     </>
   );
 }

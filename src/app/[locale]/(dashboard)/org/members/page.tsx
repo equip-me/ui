@@ -46,13 +46,7 @@ export default function MembersPage() {
   const [activeTab, setActiveTab] = useState<Tab>("members");
 
   // ── Infinite query for all members ───────────────────────────────
-  const {
-    data,
-    isLoading,
-    isFetchingNextPage,
-    hasNextPage,
-    fetchNextPage,
-  } = useInfiniteQuery({
+  const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } = useInfiniteQuery({
     queryKey: ["members", orgId],
     queryFn: ({ pageParam }) =>
       organizationsApi.listMembers(token!, orgId, {
@@ -60,31 +54,21 @@ export default function MembersPage() {
         limit: 50,
       }),
     initialPageParam: null as string | null,
-    getNextPageParam: (lastPage) =>
-      lastPage.has_more ? lastPage.next_cursor : undefined,
+    getNextPageParam: (lastPage) => (lastPage.has_more ? lastPage.next_cursor : undefined),
     enabled: !!token && !!orgId,
   });
 
   // Flatten all pages
-  const allMembers = useMemo<MembershipRead[]>(
-    () => data?.pages.flatMap((p) => p.items) ?? [],
-    [data]
-  );
+  const allMembers = useMemo<MembershipRead[]>(() => data?.pages.flatMap((p) => p.items) ?? [], [data]);
 
   // Filter by tab
   const tabMembers = useMemo(
-    () =>
-      allMembers.filter(
-        (m) => m.status === STATUS_FOR_TAB[activeTab]
-      ),
-    [allMembers, activeTab]
+    () => allMembers.filter((m) => m.status === STATUS_FOR_TAB[activeTab]),
+    [allMembers, activeTab],
   );
 
   // Collect unique user ids
-  const uniqueUserIds = useMemo(
-    () => [...new Set(allMembers.map((m) => m.user_id))],
-    [allMembers]
-  );
+  const uniqueUserIds = useMemo(() => [...new Set(allMembers.map((m) => m.user_id))], [allMembers]);
 
   // Fetch each user
   const userQueries = useQueries({
@@ -113,12 +97,10 @@ export default function MembersPage() {
   ];
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="workspace">
       {/* Header */}
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {t("members.title")}
-        </h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="page-title">{t("members.title")}</h1>
         {isAdmin && (
           <Link href={`/${locale}/org/members/invite`} className={cn(buttonVariants(), "gap-2")}>
             <UserPlus className="size-4" />
@@ -128,15 +110,16 @@ export default function MembersPage() {
       </div>
 
       {/* Tab group */}
-      <div className="flex items-center gap-1 rounded-lg bg-muted/50 border p-1 w-fit">
+      <div className="flex max-w-full gap-4 overflow-x-auto border-b sm:gap-7">
         {tabs.map(({ key, label }) => (
           <button
             key={key}
+            aria-pressed={activeTab === key}
             onClick={() => setActiveTab(key)}
-            className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors ${
+            className={`shrink-0 border-b-2 py-3 text-sm font-medium transition-colors ${
               activeTab === key
-                ? "bg-muted text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
+                ? "border-primary text-primary"
+                : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
             {label}
@@ -152,11 +135,7 @@ export default function MembersPage() {
           {tabMembers.length === 0 ? (
             <EmptyState
               message={t(`members.empty.${activeTab}`)}
-              ctaLabel={
-                activeTab === "invitations" && isAdmin
-                  ? t("invite.title")
-                  : undefined
-              }
+              ctaLabel={activeTab === "invitations" && isAdmin ? t("invite.title") : undefined}
               onCtaClick={
                 activeTab === "invitations" && isAdmin
                   ? () => {
@@ -179,14 +158,8 @@ export default function MembersPage() {
           {/* Load more */}
           {hasNextPage && (
             <div className="flex justify-center pt-2">
-              <Button
-                variant="outline"
-                onClick={() => fetchNextPage()}
-                disabled={isFetchingNextPage}
-              >
-                {isFetchingNextPage && (
-                  <Loader2 className="size-4 mr-2 animate-spin" />
-                )}
+              <Button variant="outline" onClick={() => fetchNextPage()} disabled={isFetchingNextPage}>
+                {isFetchingNextPage && <Loader2 className="size-4 mr-2 animate-spin" />}
                 {t("common.loadMore")}
               </Button>
             </div>

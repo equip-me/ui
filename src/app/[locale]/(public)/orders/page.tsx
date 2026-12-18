@@ -38,18 +38,12 @@ export default function OrdersPage() {
       date_from: dateFrom || undefined,
       date_to: dateTo || undefined,
     }),
-    [search, status, dateFrom, dateTo]
+    [search, status, dateFrom, dateTo],
   );
 
   const hasActiveFilters = !!(search || status || dateFrom || dateTo);
 
-  const {
-    data,
-    isLoading,
-    isFetchingNextPage,
-    hasNextPage,
-    fetchNextPage,
-  } = useInfiniteQuery({
+  const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } = useInfiniteQuery({
     queryKey: ["orders", queryParams],
     queryFn: ({ pageParam }) =>
       ordersApi.list(token!, {
@@ -58,15 +52,11 @@ export default function OrdersPage() {
         limit: 20,
       }),
     initialPageParam: null as string | null,
-    getNextPageParam: (lastPage) =>
-      lastPage.has_more ? lastPage.next_cursor : undefined,
+    getNextPageParam: (lastPage) => (lastPage.has_more ? lastPage.next_cursor : undefined),
     enabled: !!token,
   });
 
-  const orders = useMemo<OrderRead[]>(
-    () => data?.pages.flatMap((p) => p.items) ?? [],
-    [data]
-  );
+  const orders = useMemo<OrderRead[]>(() => data?.pages.flatMap((p) => p.items) ?? [], [data]);
 
   const clearFilters = useCallback(() => {
     setSearchInput("");
@@ -77,10 +67,8 @@ export default function OrdersPage() {
   }, []);
 
   return (
-    <div className="container mx-auto px-4 py-8 space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">
-        {t("orders.title")}
-      </h1>
+    <div className="market-container space-y-6 py-8">
+      <h1 className="page-title">{t("orders.title")}</h1>
 
       <OrderFilters
         searchValue={searchInput}
@@ -112,18 +100,10 @@ export default function OrdersPage() {
         )
       ) : (
         <>
-          <OrderTable
-            orders={orders}
-            variant="renter"
-            detailPath={(id) => `/${locale}/orders/${id}`}
-          />
+          <OrderTable orders={orders} variant="renter" detailPath={(id) => `/${locale}/orders/${id}`} />
           {hasNextPage && (
             <div className="flex justify-center pt-2">
-              <Button
-                variant="outline"
-                onClick={() => fetchNextPage()}
-                disabled={isFetchingNextPage}
-              >
+              <Button variant="outline" onClick={() => fetchNextPage()} disabled={isFetchingNextPage}>
                 {isFetchingNextPage && <Loader2 className="size-4 mr-2 animate-spin" />}
                 {t("common.loadMore")}
               </Button>

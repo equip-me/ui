@@ -20,14 +20,17 @@ export function OfferDetails({ order }: OfferDetailsProps) {
     order.offered_end_date !== order.requested_end_date;
 
   return (
-    <div className="rounded-lg border bg-blue-50/50 dark:bg-blue-900/20 p-4 space-y-3">
+    <div className="panel border-primary/20 bg-primary/5">
       <div className="grid grid-cols-2 gap-4 text-sm">
         {/* Requested */}
         <div className="space-y-2">
-          <p className="text-xs font-medium text-muted-foreground uppercase">{t("requested")}</p>
+          <p className="text-sm font-semibold text-foreground">{t("requested")}</p>
           <div>
             <p className="text-xs text-muted-foreground">{t("requestedDates")}</p>
-            <p>{formatDate(order.requested_start_date, locale)} — {formatDate(order.requested_end_date, locale)}</p>
+            <p>
+              {formatDate(order.requested_start_date, locale)} —{" "}
+              {formatDate(order.requested_end_date, locale)}
+            </p>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">{t("estimatedCost")}</p>
@@ -37,16 +40,16 @@ export function OfferDetails({ order }: OfferDetailsProps) {
 
         {/* Offered */}
         <div className="space-y-2">
-          <p className="text-xs font-medium text-blue-600 dark:text-blue-400 uppercase">{t("offered")}</p>
+          <p className="text-sm font-semibold text-primary">{t("offered")}</p>
           <div>
             <p className="text-xs text-muted-foreground">{t("offeredDates")}</p>
-            <p className={datesChanged ? "font-semibold text-blue-700 dark:text-blue-400" : ""}>
+            <p className={datesChanged ? "font-semibold text-primary" : ""}>
               {formatDate(order.offered_start_date!, locale)} — {formatDate(order.offered_end_date!, locale)}
             </p>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">{t("offeredCost")}</p>
-            <p className={costChanged ? "font-semibold text-blue-700 dark:text-blue-400" : ""}>
+            <p className={costChanged ? "font-semibold text-primary" : ""}>
               {order.offered_cost ? `${formatCost(order.offered_cost)} ₽` : "—"}
             </p>
           </div>

@@ -1,5 +1,6 @@
 {
   "common": {
+    "uploadPhoto": "Upload photo",
     "appName": "Equip Me",
     "loading": "Loading...",
     "error": "An error occurred",
@@ -22,7 +23,9 @@
     "back": "Back",
     "you": "you"
   },
+  "theme": { "system": "Use system theme", "light": "Switch to light theme", "dark": "Switch to dark theme" },
   "nav": {
+    "notifications": "Notifications",
     "menu": "Open menu",
     "close": "Close",
     "home": "Home",
@@ -97,6 +100,7 @@
       "emailInvalid": "Invalid email address",
       "emailTaken": "Email already taken",
       "phoneInvalid": "Phone must be in format +7 (XXX) XXX-XX-XX",
+      "passwordRequired": "Enter your password",
       "currentPasswordRequired": "Current password is required",
       "confirmPasswordRequired": "Confirm your new password",
       "passwordMinLength": "At least 8 characters",
@@ -106,6 +110,13 @@
       "passwordMismatch": "Passwords do not match",
       "wrongPassword": "Current password is incorrect"
     }
+  },
+  "workspace": {
+    "date": "Date",
+    "role": "Role",
+    "actions": "Actions",
+    "from": "Rental from",
+    "to": "Rental until"
   },
   "market": {
     "homeSearch": "Find equipment",
@@ -168,6 +179,10 @@
     "categories": "Categories"
   },
   "listing": {
+    "duration": "{count, plural, one {# day} other {# days}}",
+    "previous": "Previous photo or video",
+    "next": "Next photo or video",
+    "media": "Photo or video {number}",
     "requestRental": "Request rental",
     "specifications": "Specifications",
     "description": "Description",
@@ -181,6 +196,7 @@
     "orderSuccess": "Order created successfully"
   },
   "organizations": {
+    "search": "Organization name",
     "title": "Organizations",
     "noResults": "No organizations found",
     "noResultsSearch": "No organizations found for \"{query}\""
@@ -237,6 +253,7 @@
     "deleted": "Listing deleted"
   },
   "listingForm": {
+    "basic": "Basic details",
     "createTitle": "Create Listing",
     "editTitle": "Edit Listing",
     "name": "Name",
@@ -247,7 +264,7 @@
     "pricePerDay": "per day",
     "description": "Description",
     "descriptionHint": "Supports Markdown",
-    "specs": { "title": "Specifications", "key": "Name", "value": "Value", "add": "Add specification" },
+    "specs": { "remove": "Remove specification", "title": "Specifications", "key": "Name", "value": "Value", "add": "Add specification" },
     "flags": { "title": "Service options", "withOperator": "With operator", "onOwnerSite": "On owner's site", "delivery": "Delivery", "installation": "Installation", "setup": "Setup" },
     "photos": { "title": "Photos", "upload": "Upload photos", "limit": "{count} / {max} photos", "maxReached": "Maximum photos reached", "invalidType": "Only JPEG, PNG, and WebP images are allowed", "tooLarge": "File is too large (max 10 MB)" },
     "save": "Save",
@@ -388,6 +405,10 @@
     "canceled": "Order canceled",
     "approveError": "Cannot approve — dates overlap with an existing reservation",
     "offerForm": {
+      "positiveCost": "Enter a cost greater than zero",
+      "requiredStart": "Enter a start date",
+      "requiredEnd": "Enter an end date",
+      "dateOrder": "End date must be after start date",
       "title": "Make an offer",
       "cost": "Offered cost",
       "startDate": "Start date",

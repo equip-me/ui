@@ -1,7 +1,6 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Page } from "@playwright/test";
-import type { ActionHandler, ActionContext } from "./types.js";
+import type { ActionHandler } from "./types.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RECORDINGS_DIR = path.resolve(__dirname, "../recordings");

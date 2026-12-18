@@ -49,7 +49,7 @@ const flow: FlowDefinition = {
     { role: "user", pause: 1000 },
 
     // Fill the form with human-speed typing
-    { role: "user", action: "fillRegistrationForm", data: users.fresh as any, description: "Fill registration form" },
+    { role: "user", action: "fillRegistrationForm", data: { ...users.fresh }, description: "Fill registration form" },
     { role: "user", pause: 800 },
 
     // Scroll to see submit button if needed

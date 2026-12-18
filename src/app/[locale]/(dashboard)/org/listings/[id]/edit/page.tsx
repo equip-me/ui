@@ -20,11 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { ListingFormData } from "@/lib/validators/listing";
 import type { ListingStatus } from "@/types/listing";
 
-export default function EditListingPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default function EditListingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id: listingId } = use(params);
   const t = useTranslations();
   const locale = useLocale();
@@ -129,7 +125,7 @@ export default function EditListingPage({
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-8 space-y-4">
+      <div className="form-page">
         <Skeleton className="h-10 w-48" />
         <Skeleton className="h-64 w-full" />
         <Skeleton className="h-40 w-full" />
@@ -139,7 +135,7 @@ export default function EditListingPage({
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8 space-y-4">
+    <div className="form-page">
       <BackButton />
 
       {listing && (
@@ -168,11 +164,7 @@ export default function EditListingPage({
           disabled={isDeleting}
           className="flex items-center gap-2"
         >
-          {isDeleting ? (
-            <Loader2 className="size-4 animate-spin" />
-          ) : (
-            <Trash2 className="size-4" />
-          )}
+          {isDeleting ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
           {t("listingForm.delete")}
         </Button>
       </div>

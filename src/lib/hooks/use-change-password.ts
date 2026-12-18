@@ -3,7 +3,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api/client";
 import { useAuthStore } from "@/lib/stores/auth-store";
-import type { UserRead, UserUpdate } from "@/types/user";
+import type { UserRead } from "@/types/user";
 
 export function useChangePassword() {
   const token = useAuthStore((s) => s.token);

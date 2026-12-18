@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { renderHook, act, waitFor } from "@testing-library/react";
+import { renderHook, act } from "@testing-library/react";
 import { useChat } from "../use-chat";
 import { useChatStore } from "@/lib/stores/chat-store";
 
@@ -193,5 +193,7 @@ describe("useChat", () => {
     const ws = MockWebSocket.instances[0];
     unmount();
     expect(ws.readyState).toBe(3);
+    expect(ws.onclose).toBeNull();
+    expect(ws.onmessage).toBeNull();
   });
 });

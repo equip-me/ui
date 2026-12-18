@@ -1,18 +1,13 @@
-import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MapPin, Settings, Truck, User, Wrench } from "lucide-react";
-
-import { Badge } from "@/components/ui/badge";
+import Image from "next/image";
+import { ChevronRight } from "lucide-react";
+import { getTranslations } from "next-intl/server";
+import { EquipmentDetail } from "@/components/catalog/equipment-detail";
 import { listingsApi } from "@/lib/api/listings";
 import { organizationsApi } from "@/lib/api/organizations";
-import { ListingDescription } from "@/components/catalog/listing-description";
-import { ListingSpecs } from "@/components/catalog/listing-specs";
-import { MediaCarousel } from "@/components/catalog/media-carousel";
 import { OrderForm } from "@/components/catalog/order-form";
-import { BackButton } from "@/components/shared/back-button";
 import { OrgPlaceholder } from "@/components/shared/org-placeholder";
-import { formatCost } from "@/lib/utils";
 
 interface PageProps {
   params: Promise<{ id: string; locale: string }>;
@@ -36,89 +31,42 @@ export default async function ListingDetailPage({ params }: PageProps) {
     // optional — don't fail page
   }
 
-  const serviceFlags = [
-    { key: "delivery", label: t("catalog.delivery"), enabled: listing.delivery, icon: Truck },
-    { key: "with_operator", label: t("catalog.withOperator"), enabled: listing.with_operator, icon: User },
-    { key: "on_owner_site", label: t("catalog.onOwnerSite"), enabled: listing.on_owner_site, icon: MapPin },
-    { key: "installation", label: t("catalog.installation"), enabled: listing.installation, icon: Wrench },
-    { key: "setup", label: t("catalog.setup"), enabled: listing.setup, icon: Settings },
-  ].filter((f) => f.enabled);
-
-  const orgDisplayName = organization?.short_name ?? organization?.full_name ?? null;
-  const orgInitial = orgDisplayName ? orgDisplayName.charAt(0).toUpperCase() : "O";
-
+  const name = organization?.short_name || organization?.full_name || organization?.inn;
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="mb-6">
-        <BackButton />
-      </div>
-
-      <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
-        {/* Left column (~60%) */}
-        <div className="flex flex-col gap-8 lg:w-[60%]">
-          <MediaCarousel photos={listing.photos} videos={listing.videos} />
-
-          <ListingDescription description={listing.description} />
-
-          <ListingSpecs specifications={listing.specifications} />
-        </div>
-
-        {/* Right column (~40%) sticky on desktop */}
-        <div className="flex flex-col gap-6 lg:sticky lg:top-8 lg:w-[40%]">
-          {/* Price */}
-          <div>
-            <span className="text-xs text-muted-foreground">{listing.category.name}</span>
-            <h1 className="mt-1 text-xl font-bold leading-tight">{listing.name}</h1>
-            <p className="mt-2 text-2xl font-bold">
-              {formatCost(listing.price)}{" "}
-              <span className="text-base font-normal text-muted-foreground">
-                {t("catalog.perDay")}
-              </span>
-            </p>
-          </div>
-
-          {/* Service flags */}
-          {serviceFlags.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {serviceFlags.map((flag) => (
-                <Badge key={flag.key} variant="secondary" className="gap-1.5 px-2.5 py-1">
-                  <flag.icon className="h-3 w-3" />
-                  {flag.label}
-                </Badge>
-              ))}
-            </div>
-          )}
-
-          {/* Order form */}
-          <div className="rounded-xl border bg-background p-4 shadow-sm">
-            <OrderForm listingId={listing.id} pricePerDay={listing.price} />
-          </div>
-
-          {/* Org info card */}
-          {organization && orgDisplayName && (
+    <div className="market-container pt-6 pb-14">
+      <EquipmentDetail
+        listing={listing}
+        booking={<OrderForm listingId={listing.id} pricePerDay={listing.price} />}
+        owner={
+          organization &&
+          name && (
             <Link
               href={`/organizations/${organization.id}`}
-              className="flex items-center gap-3 rounded-xl border bg-background p-4 shadow-sm transition-shadow hover:shadow-md"
+              className="group flex items-center gap-4 rounded-xl border p-5 hover:border-primary/50"
             >
-              {organization.photo ? (
-                <img
+              {organization.photo?.small_url ? (
+                <Image
                   src={organization.photo.small_url}
-                  alt={orgDisplayName}
-                  className="h-10 w-10 rounded-full object-cover"
+                  width={48}
+                  height={48}
+                  alt=""
+                  unoptimized
+                  className="size-12 rounded-lg object-contain"
                 />
               ) : (
-                <OrgPlaceholder className="h-10 w-10" />
+                <OrgPlaceholder className="size-12 rounded-lg" />
               )}
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium">{orgDisplayName}</p>
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold wrap-anywhere group-hover:text-primary">{name}</p>
                 {organization.status === "verified" && (
-                  <p className="text-xs text-muted-foreground">{t("org.verified")}</p>
+                  <p className="text-sm text-muted-foreground">{t("org.verified")}</p>
                 )}
               </div>
+              <ChevronRight size={18} className="text-muted-foreground group-hover:text-primary" />
             </Link>
-          )}
-        </div>
-      </div>
+          )
+        }
+      />
     </div>
   );
 }

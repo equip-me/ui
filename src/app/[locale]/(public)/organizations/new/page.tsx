@@ -1,7 +1,9 @@
 "use client";
 
+import { useHydrated } from "@/lib/hooks/use-hydrated";
+
 import { useCallback, useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
@@ -34,16 +36,12 @@ export default function OrgCreatePage() {
   const { setOrganizations, switchOrg } = useOrgStore();
   const toastError = useApiErrorToast();
 
-  const [hydrated, setHydrated] = useState(false);
+  const hydrated = useHydrated();
   const [selectedSuggestion, setSelectedSuggestion] = useState<DadataSuggestion | null>(null);
   const [photoMediaId, setPhotoMediaId] = useState<string | null>(null);
   const [uploadState, setUploadState] = useState<UploadState>("idle");
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  useEffect(() => {
-    setHydrated(true);
-  }, []);
 
   useEffect(() => {
     if (hydrated && !isAuthenticated) {
@@ -61,7 +59,7 @@ export default function OrgCreatePage() {
       setSelectedSuggestion(suggestion);
       form.setValue("inn", suggestion.data.inn, { shouldValidate: true });
     },
-    [form]
+    [form],
   );
 
   const handleClearSelection = useCallback(() => {
@@ -92,9 +90,7 @@ export default function OrgCreatePage() {
             }
           });
           xhr.addEventListener("load", () =>
-            xhr.status >= 200 && xhr.status < 300
-              ? resolve()
-              : reject(new Error("Upload failed"))
+            xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error("Upload failed")),
           );
           xhr.addEventListener("error", () => reject(new Error("Network error")));
           xhr.open("PUT", upload_url);
@@ -124,7 +120,7 @@ export default function OrgCreatePage() {
         toast.error(t("error.innRequired"));
       }
     },
-    [token, t]
+    [token, t],
   );
 
   const onSubmit = async (data: OrgCreateFormData) => {
@@ -166,14 +162,14 @@ export default function OrgCreatePage() {
   const d = selectedSuggestion?.data;
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-8 space-y-6">
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
+    <div className="form-page">
+      <h1 className="page-title">{t("title")}</h1>
 
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         {/* Section 1: INN / Name Search */}
         <Card className="overflow-visible">
           <CardHeader>
-            <CardTitle className="text-base">{t("search.label")}</CardTitle>
+            <CardTitle>{t("search.label")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <DadataSuggest
@@ -182,9 +178,7 @@ export default function OrgCreatePage() {
             />
 
             {form.formState.errors.inn && (
-              <p className="text-xs text-destructive">
-                {t("error.innRequired")}
-              </p>
+              <p className="text-xs text-destructive">{t("error.innRequired")}</p>
             )}
 
             {selectedSuggestion && d && (
@@ -200,8 +194,7 @@ export default function OrgCreatePage() {
                       {d.name.short_with_opf}
                     </p>
                     <p>
-                      <span className="text-muted-foreground">{t("details.inn")}:</span>{" "}
-                      {d.inn}
+                      <span className="text-muted-foreground">{t("details.inn")}:</span> {d.inn}
                     </p>
                     {d.address?.value && (
                       <p>
@@ -235,7 +228,7 @@ export default function OrgCreatePage() {
         {/* Section 2: Org Photo (optional) */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{t("photo.label")}</CardTitle>
+            <CardTitle>{t("photo.label")}</CardTitle>
           </CardHeader>
           <CardContent className="flex items-center gap-4">
             <AvatarUpload
@@ -249,14 +242,12 @@ export default function OrgCreatePage() {
         {/* Section 3: Contacts */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{t("contacts.title")}</CardTitle>
+            <CardTitle>{t("contacts.title")}</CardTitle>
           </CardHeader>
           <CardContent>
-            <ContactsEditor
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              control={form.control as any}
-              errors={form.formState.errors}
-            />
+            <FormProvider {...form}>
+              <ContactsEditor />
+            </FormProvider>
           </CardContent>
         </Card>
 

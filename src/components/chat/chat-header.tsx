@@ -10,10 +10,9 @@ interface ChatHeaderProps {
 export function ChatHeader({ connectionStatus, translationPrefix }: ChatHeaderProps) {
   const t = useTranslations(translationPrefix);
 
-  if (connectionStatus === "connected") return null;
-
   return (
-    <div className="flex items-center justify-end border-b px-4 py-2">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b px-5 py-4 max-lg:pr-12">
+      <h2 className="font-semibold tracking-tight">{t("chat.title")}</h2>
       {connectionStatus === "connecting" && (
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <span className="size-1.5 rounded-full bg-yellow-400 dark:bg-yellow-500 animate-pulse" />

@@ -30,6 +30,7 @@ describe("loginSchema", () => {
 describe("registerSchema", () => {
   const validData = {
     name: "Ivan",
+    accept_agreement: true,
     surname: "Petrov",
     email: "ivan@example.com",
     phone: "+7 (999) 123-45-67",
@@ -42,12 +43,21 @@ describe("registerSchema", () => {
     expect(result.success).toBe(true);
   });
 
+  it("requires consent to the user agreement", () => {
+    expect(registerSchema.safeParse({ ...validData, accept_agreement: false }).success).toBe(false);
+  });
+
   it("accepts optional middle_name", () => {
     const result = registerSchema.safeParse({
       ...validData,
       middle_name: "Sergeevich",
     });
     expect(result.success).toBe(true);
+  });
+
+  it("uses a translated validation key for an untouched phone input", () => {
+    const result = registerSchema.safeParse({ ...validData, phone: undefined });
+    expect(result.error?.issues[0].message).toBe("phoneInvalid");
   });
 
   it("rejects invalid Russian phone", () => {

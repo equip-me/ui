@@ -47,15 +47,13 @@ export default function LoginPage() {
   };
 
   return (
-    <Card>
-      <CardContent className="pt-6">
-        <h1 className="mb-6 text-xl font-semibold">{t("auth.login")}</h1>
+    <Card className="w-full max-w-[448px] sm:pt-8">
+      <CardContent className="sm:px-8">
+        <h1 className="mb-6 text-[27px] font-semibold leading-tight tracking-tight">{t("auth.login")}</h1>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
           {globalError && (
-            <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-              {globalError}
-            </p>
+            <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{globalError}</p>
           )}
 
           <div className="space-y-1.5">
@@ -68,7 +66,7 @@ export default function LoginPage() {
               {...register("email")}
             />
             {errors.email && (
-              <p className="text-xs text-destructive">{errors.email.message}</p>
+              <p className="text-xs text-destructive">{t(`settings.validation.${errors.email.message}`)}</p>
             )}
           </div>
 
@@ -81,25 +79,23 @@ export default function LoginPage() {
               {...register("password")}
             />
             {errors.password && (
-              <p className="text-xs text-destructive">{errors.password.message}</p>
+              <p className="text-xs text-destructive">
+                {t(`settings.validation.${errors.password.message}`)}
+              </p>
             )}
           </div>
 
-          <Button
-            type="submit"
-            className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
-            disabled={isSubmitting}
-          >
+          <Button type="submit" className="mt-2 w-full" disabled={isSubmitting}>
             {isSubmitting && <Loader2 className="mr-2 size-4 animate-spin" />}
             {t("auth.login")}
           </Button>
         </form>
       </CardContent>
 
-      <CardFooter className="justify-center text-sm">
+      <CardFooter className="justify-center text-center text-sm">
         <p className="text-muted-foreground">
           {t("auth.noAccount")}{" "}
-          <Link href="/register" className="font-medium text-foreground underline-offset-4 hover:underline">
+          <Link href="/register" className="font-medium text-primary underline-offset-4 hover:underline">
             {t("auth.register")}
           </Link>
         </p>

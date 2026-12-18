@@ -1,5 +1,6 @@
 {
   "common": {
+    "uploadPhoto": "Загрузить фото",
     "appName": "Equip Me",
     "loading": "Загрузка...",
     "error": "Произошла ошибка",
@@ -22,7 +23,9 @@
     "back": "Назад",
     "you": "вы"
   },
+  "theme": { "system": "Использовать системную тему", "light": "Включить светлую тему", "dark": "Включить тёмную тему" },
   "nav": {
+    "notifications": "Уведомления",
     "menu": "Открыть меню",
     "close": "Закрыть",
     "home": "Главная",
@@ -97,6 +100,7 @@
       "emailInvalid": "Неверный email",
       "emailTaken": "Email уже занят",
       "phoneInvalid": "Телефон в формате +7 (XXX) XXX-XX-XX",
+      "passwordRequired": "Введите пароль",
       "currentPasswordRequired": "Введите текущий пароль",
       "confirmPasswordRequired": "Подтвердите новый пароль",
       "passwordMinLength": "Минимум 8 символов",
@@ -106,6 +110,13 @@
       "passwordMismatch": "Пароли не совпадают",
       "wrongPassword": "Неверный текущий пароль"
     }
+  },
+  "workspace": {
+    "date": "Дата",
+    "role": "Роль",
+    "actions": "Действия",
+    "from": "Аренда с",
+    "to": "Аренда по"
   },
   "market": {
     "homeSearch": "Поиск оборудования",
@@ -168,6 +179,10 @@
     "categories": "Категории"
   },
   "listing": {
+    "duration": "{count, plural, one {# день} few {# дня} other {# дней}}",
+    "previous": "Предыдущее фото или видео",
+    "next": "Следующее фото или видео",
+    "media": "Фото или видео {number}",
     "requestRental": "Оставить заявку",
     "specifications": "Характеристики",
     "description": "Описание",
@@ -181,6 +196,7 @@
     "orderSuccess": "Заявка успешно создана"
   },
   "organizations": {
+    "search": "Название организации",
     "title": "Организации",
     "noResults": "Организации не найдены",
     "noResultsSearch": "Организации не найдены по запросу «{query}»"
@@ -237,6 +253,7 @@
     "deleted": "Объявление удалено"
   },
   "listingForm": {
+    "basic": "Основные сведения",
     "createTitle": "Создать объявление",
     "editTitle": "Редактировать объявление",
     "name": "Название",
@@ -247,7 +264,7 @@
     "pricePerDay": "в день",
     "description": "Описание",
     "descriptionHint": "Поддерживается Markdown",
-    "specs": { "title": "Характеристики", "key": "Название", "value": "Значение", "add": "Добавить характеристику" },
+    "specs": { "remove": "Удалить характеристику", "title": "Характеристики", "key": "Название", "value": "Значение", "add": "Добавить характеристику" },
     "flags": { "title": "Услуги", "withOperator": "С оператором", "onOwnerSite": "На площадке владельца", "delivery": "Доставка", "installation": "Монтаж", "setup": "Настройка" },
     "photos": { "title": "Фото", "upload": "Загрузить фото", "limit": "{count} / {max} фото", "maxReached": "Достигнут максимум фото", "invalidType": "Допускаются только JPEG, PNG и WebP", "tooLarge": "Файл слишком большой (макс. 10 МБ)" },
     "save": "Сохранить",
@@ -388,6 +405,10 @@
     "canceled": "Заказ отменён",
     "approveError": "Невозможно одобрить — даты пересекаются с существующим бронированием",
     "offerForm": {
+      "positiveCost": "Укажите стоимость больше нуля",
+      "requiredStart": "Укажите дату начала",
+      "requiredEnd": "Укажите дату окончания",
+      "dateOrder": "Дата окончания должна быть позже даты начала",
       "title": "Сделать предложение",
       "cost": "Предложенная стоимость",
       "startDate": "Дата начала",

@@ -37,9 +37,7 @@ export function OrderForm({ listingId, pricePerDay }: OrderFormProps) {
   });
 
   const days =
-    dateRange?.from && dateRange?.to
-      ? Math.max(differenceInDays(dateRange.to, dateRange.from), 1)
-      : 0;
+    dateRange?.from && dateRange?.to ? Math.max(differenceInDays(dateRange.to, dateRange.from), 1) : 0;
 
   const estimatedCost = days * pricePerDay;
 
@@ -72,33 +70,25 @@ export function OrderForm({ listingId, pricePerDay }: OrderFormProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-muted-foreground">{t("listing.selectDates")}</p>
+      <h2 className="font-semibold">{t("listing.selectDates")}</h2>
 
-      <ReservationCalendar
-        reservations={reservations}
-        selected={dateRange}
-        onSelect={setDateRange}
-      />
+      <ReservationCalendar reservations={reservations} selected={dateRange} onSelect={setDateRange} />
 
       {dateRange?.from && dateRange?.to && (
-        <div className="flex items-center justify-between rounded-lg bg-muted/50 px-4 py-3 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted px-4 py-3 text-sm">
           <span className="text-muted-foreground">
-            {t("listing.estimatedCost")} ({days} {t("listing.days")})
+            {t("listing.estimatedCost")} ({t("listing.duration", { count: days })})
           </span>
-          <span className="font-semibold">
-            {formatCost(estimatedCost)} ₽
-          </span>
+          <span className="font-semibold">{formatCost(estimatedCost)} ₽</span>
         </div>
       )}
 
       <Button
         onClick={handleSubmit}
         disabled={isPending || (!isAuthenticated ? false : !dateRange?.from || !dateRange?.to)}
-        className="w-full"
+        className="h-auto min-h-12 w-full whitespace-normal px-3 py-2 text-[15px]"
       >
-        {isAuthenticated
-          ? t("listing.requestRental")
-          : t("listing.loginToOrder")}
+        {isAuthenticated ? t("listing.requestRental") : t("listing.loginToOrder")}
       </Button>
     </div>
   );

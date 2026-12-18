@@ -1,6 +1,8 @@
 "use client";
 
 import { useTranslations, useLocale } from "next-intl";
+import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -35,49 +37,56 @@ export function OrderTable({ orders, variant, isLoading, detailPath }: OrderTabl
   return (
     <>
       {/* Desktop table */}
-      <div className="hidden md:block rounded-lg border overflow-hidden">
-        <table className="w-full text-sm">
+      <div className="table-frame hidden lg:block">
+        <table>
           <thead>
-            <tr className="border-b bg-muted/30 text-xs text-muted-foreground uppercase">
-              {showListing && <th className="p-3 text-left font-medium">{t(`${tPrefix}.columns.listing`)}</th>}
-              {showRequester && <th className="p-3 text-left font-medium">{t(`${tPrefix}.columns.requester`)}</th>}
-              <th className="p-3 text-left font-medium">{t(`${tPrefix}.columns.status`)}</th>
-              <th className="p-3 text-left font-medium">{t(`${tPrefix}.columns.dates`)}</th>
-              <th className="p-3 text-left font-medium">{t(`${tPrefix}.columns.cost`)}</th>
-              <th className="p-3 text-left font-medium">{t(`${tPrefix}.columns.id`)}</th>
-              <th className="p-3 text-left font-medium w-10"></th>
+            <tr className="border-b">
+              {showListing && <th>{t(`${tPrefix}.columns.listing`)}</th>}
+              {showRequester && <th>{t(`${tPrefix}.columns.requester`)}</th>}
+              <th>{t(`${tPrefix}.columns.status`)}</th>
+              <th>{t(`${tPrefix}.columns.dates`)}</th>
+              <th>{t(`${tPrefix}.columns.cost`)}</th>
+              <th>{t(`${tPrefix}.columns.id`)}</th>
+              <th className="w-10"></th>
             </tr>
           </thead>
           <tbody className="divide-y">
             {orders.map((order) => (
               <tr
                 key={order.id}
-                className="hover:bg-muted/40 transition-colors cursor-pointer"
+                className="hover:bg-muted/70 transition-colors cursor-pointer"
                 onClick={() => router.push(detailPath(order.id))}
               >
                 {showListing && (
-                  <td className="p-3">
+                  <td>
                     <ListingCell listingId={order.listing_id} />
                   </td>
                 )}
                 {showRequester && (
-                  <td className="p-3">
+                  <td>
                     <RequesterCell requesterId={order.requester_id} />
                   </td>
                 )}
-                <td className="p-3">
+                <td>
                   <OrderStatusBadge status={order.status} />
                 </td>
-                <td className="p-3 text-muted-foreground whitespace-nowrap">
-                  {formatDate(order.requested_start_date, locale)} — {formatDate(order.requested_end_date, locale)}
+                <td className="text-muted-foreground tabular-nums min-w-32 2xl:whitespace-nowrap">
+                  {formatDate(order.requested_start_date, locale)} —{" "}
+                  {formatDate(order.requested_end_date, locale)}
                 </td>
-                <td className="p-3 whitespace-nowrap font-medium">
+                <td className="whitespace-nowrap font-semibold tabular-nums">
                   <OrderCost order={order} />
                 </td>
-                <td className="p-3 text-muted-foreground text-xs font-mono">
-                  #{order.id.slice(0, 8)}
+                <td className="text-muted-foreground text-xs font-mono whitespace-nowrap">
+                  <Link
+                    className="hover:text-primary"
+                    href={detailPath(order.id)}
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    #{order.id.slice(0, 8)}
+                  </Link>
                 </td>
-                <td className="p-3">
+                <td>
                   <UnreadBadge orderId={order.id} variant={variant} />
                 </td>
               </tr>
@@ -87,28 +96,36 @@ export function OrderTable({ orders, variant, isLoading, detailPath }: OrderTabl
       </div>
 
       {/* Mobile cards */}
-      <div className="md:hidden space-y-2">
+      <div className="space-y-3 lg:hidden">
         {orders.map((order) => (
-          <div
+          <Link
             key={order.id}
-            className="rounded-lg border p-4 cursor-pointer hover:bg-muted/40 transition-colors space-y-2"
-            onClick={() => router.push(detailPath(order.id))}
+            href={detailPath(order.id)}
+            className="block space-y-4 rounded-xl border bg-background p-4 hover:border-primary/50"
           >
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-xs text-muted-foreground">#{order.id.slice(0, 8)}</span>
+              <div className="flex items-center gap-2">
+                <UnreadBadge orderId={order.id} variant={variant} />
+                <OrderStatusBadge status={order.status} />
+              </div>
+            </div>
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
                 {showListing && <ListingCell listingId={order.listing_id} />}
                 {showRequester && <RequesterCell requesterId={order.requester_id} />}
               </div>
-              <div className="flex items-center gap-1.5">
-                  <UnreadBadge orderId={order.id} variant={variant} />
-                  <OrderStatusBadge status={order.status} />
-                </div>
             </div>
-            <div className="flex items-center justify-between text-sm text-muted-foreground">
-              <span>{formatDate(order.requested_start_date, locale)} — {formatDate(order.requested_end_date, locale)}</span>
-              <span className="font-medium text-foreground"><OrderCost order={order} /></span>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-sm text-muted-foreground">
+              <span>
+                {formatDate(order.requested_start_date, locale)} —{" "}
+                {formatDate(order.requested_end_date, locale)}
+              </span>
+              <span className="font-medium text-foreground">
+                <OrderCost order={order} />
+              </span>
             </div>
-          </div>
+          </Link>
         ))}
       </div>
     </>
@@ -127,15 +144,18 @@ function ListingCell({ listingId }: { listingId: string }) {
   return (
     <div className="flex items-center gap-2.5">
       {listing.photos[0]?.small_url ? (
-        <img
+        <Image
+          width={44}
+          height={44}
+          unoptimized
           src={listing.photos[0].small_url}
           alt={listing.name}
-          className="size-9 rounded object-cover shrink-0"
+          className="size-11 rounded-lg object-cover shrink-0"
         />
       ) : (
-        <EquipmentPlaceholder className="size-9 rounded shrink-0" />
+        <EquipmentPlaceholder className="size-11 rounded-lg shrink-0" />
       )}
-      <span className="font-medium truncate">{listing.name}</span>
+      <span className="font-medium wrap-anywhere">{listing.name}</span>
     </div>
   );
 }
@@ -150,7 +170,7 @@ function RequesterCell({ requesterId }: { requesterId: string }) {
   if (!user) return <Skeleton className="h-4 w-24" />;
 
   return (
-    <span className="text-sm">
+    <span className="text-sm wrap-anywhere">
       {user.name} {user.surname}
     </span>
   );
@@ -167,7 +187,7 @@ function OrderTableSkeleton() {
     <div className="space-y-2">
       {Array.from({ length: 6 }).map((_, i) => (
         <div key={i} className="flex items-center gap-4 p-3 rounded-lg border">
-          <Skeleton className="size-9 rounded shrink-0" />
+          <Skeleton className="size-11 rounded-lg shrink-0" />
           <Skeleton className="h-4 flex-1" />
           <Skeleton className="h-5 w-20 rounded-full" />
           <Skeleton className="h-4 w-28" />

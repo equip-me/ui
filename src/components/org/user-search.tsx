@@ -25,9 +25,7 @@ function getUserInitials(user: UserRead): string {
 }
 
 function getUserFullName(user: UserRead): string {
-  return [user.surname, user.name, user.middle_name]
-    .filter(Boolean)
-    .join(" ");
+  return [user.surname, user.name, user.middle_name].filter(Boolean).join(" ");
 }
 
 export function UserSearch({ onSelect, selectedUser, onClear }: UserSearchProps) {
@@ -43,6 +41,7 @@ export function UserSearch({ onSelect, selectedUser, onClear }: UserSearchProps)
   function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
     const value = e.target.value;
     setInputValue(value);
+    setShowDropdown(value.length >= 3);
 
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
@@ -66,12 +65,6 @@ export function UserSearch({ onSelect, selectedUser, onClear }: UserSearchProps)
     staleTime: 30_000,
   });
 
-  React.useEffect(() => {
-    if (enabled) {
-      setShowDropdown(true);
-    }
-  }, [enabled]);
-
   function handleSelect(user: UserRead) {
     onSelect(user);
     setInputValue("");
@@ -88,16 +81,8 @@ export function UserSearch({ onSelect, selectedUser, onClear }: UserSearchProps)
 
   const showHint = !selectedUser && inputValue.length > 0 && inputValue.length < 3;
   const showNoResults =
-    !selectedUser &&
-    debouncedEmail.length >= 3 &&
-    !isFetching &&
-    results.length === 0 &&
-    showDropdown;
-  const showResults =
-    !selectedUser &&
-    debouncedEmail.length >= 3 &&
-    results.length > 0 &&
-    showDropdown;
+    !selectedUser && debouncedEmail.length >= 3 && !isFetching && results.length === 0 && showDropdown;
+  const showResults = !selectedUser && debouncedEmail.length >= 3 && results.length > 0 && showDropdown;
 
   return (
     <div className="space-y-2">
@@ -127,14 +112,10 @@ export function UserSearch({ onSelect, selectedUser, onClear }: UserSearchProps)
         />
       </div>
 
-      {showHint && (
-        <p className="text-xs text-muted-foreground">{t("search.minChars")}</p>
-      )}
+      {showHint && <p className="text-xs text-muted-foreground">{t("search.minChars")}</p>}
 
       {showNoResults && (
-        <p className="text-sm text-muted-foreground py-2 text-center">
-          {t("search.noResults")}
-        </p>
+        <p className="text-sm text-muted-foreground py-2 text-center">{t("search.noResults")}</p>
       )}
 
       {showResults && (
@@ -162,12 +143,8 @@ export function UserSearch({ onSelect, selectedUser, onClear }: UserSearchProps)
                     <AvatarFallback>{getUserInitials(user)}</AvatarFallback>
                   </Avatar>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">
-                      {getUserFullName(user)}
-                    </p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {user.email}
-                    </p>
+                    <p className="truncate text-sm font-medium">{getUserFullName(user)}</p>
+                    <p className="truncate text-xs text-muted-foreground">{user.email}</p>
                   </div>
                 </button>
               </li>
@@ -184,12 +161,8 @@ export function UserSearch({ onSelect, selectedUser, onClear }: UserSearchProps)
             <AvatarFallback>{getUserInitials(selectedUser)}</AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium">
-              {getUserFullName(selectedUser)}
-            </p>
-            <p className="truncate text-xs text-muted-foreground">
-              {selectedUser.email}
-            </p>
+            <p className="truncate text-sm font-medium">{getUserFullName(selectedUser)}</p>
+            <p className="truncate text-xs text-muted-foreground">{selectedUser.email}</p>
           </div>
           <button
             type="button"

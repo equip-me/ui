@@ -1,5 +1,5 @@
 import type { FlowDefinition, ActionHandler } from "../runner/types.js";
-import { users, listings } from "../fixtures/seed-data.js";
+import { users } from "../fixtures/seed-data.js";
 
 const selectDatesAndOrder: ActionHandler = async (page) => {
   const calendarDays = page.locator('button.rdp-day:not([disabled])');

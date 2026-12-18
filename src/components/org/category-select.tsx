@@ -4,13 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Loader2 } from "lucide-react";
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from "@/components/ui/select";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { organizationsApi } from "@/lib/api/organizations";
@@ -26,12 +20,7 @@ interface CategorySelectProps {
   error?: string;
 }
 
-export function CategorySelect({
-  value,
-  onChange,
-  orgId,
-  error,
-}: CategorySelectProps) {
+export function CategorySelect({ value, onChange, orgId, error }: CategorySelectProps) {
   const t = useTranslations("listingForm");
   const token = useAuthStore((s) => s.token);
   const queryClient = useQueryClient();
@@ -77,15 +66,8 @@ export function CategorySelect({
 
   return (
     <div className="space-y-2">
-      <Select
-        value={value || null}
-        onValueChange={handleSelectChange}
-      >
-        <SelectTrigger
-          className="w-full"
-          aria-invalid={!!error}
-          disabled={isLoading}
-        >
+      <Select value={value || null} onValueChange={handleSelectChange}>
+        <SelectTrigger id="listing-category" className="w-full" aria-invalid={!!error} disabled={isLoading}>
           {isLoading ? (
             <span className="flex items-center gap-1.5 text-muted-foreground">
               <Loader2 className="size-4 animate-spin" />
@@ -125,17 +107,8 @@ export function CategorySelect({
             }}
             className="flex-1"
           />
-          <Button
-            type="button"
-            size="sm"
-            disabled={!newName.trim() || creating}
-            onClick={handleCreate}
-          >
-            {creating ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              <Plus className="size-4" />
-            )}
+          <Button type="button" size="sm" disabled={!newName.trim() || creating} onClick={handleCreate}>
+            {creating ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
           </Button>
         </div>
       )}

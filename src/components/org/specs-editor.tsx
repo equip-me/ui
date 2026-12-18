@@ -6,8 +6,10 @@ import { Plus, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
+import type { ListingFormInput, ListingFormOutput } from "./listing-form";
+
 interface SpecsEditorProps {
-  control: Control<any>;
+  control: Control<ListingFormInput, unknown, ListingFormOutput>;
 }
 
 export function SpecsEditor({ control }: SpecsEditorProps) {
@@ -20,30 +22,20 @@ export function SpecsEditor({ control }: SpecsEditorProps) {
 
   return (
     <div className="space-y-3">
-      <p className="text-sm font-medium">{t("title")}</p>
-
       {fields.map((field, index) => (
         <div key={field.id} className="flex items-center gap-2">
           <Controller
             name={`specifications_list.${index}.key`}
             control={control}
             render={({ field }) => (
-              <Input
-                placeholder={t("key")}
-                className="flex-1"
-                {...field}
-              />
+              <Input aria-label={t("key")} placeholder={t("key")} className="flex-1" {...field} />
             )}
           />
           <Controller
             name={`specifications_list.${index}.value`}
             control={control}
             render={({ field }) => (
-              <Input
-                placeholder={t("value")}
-                className="flex-1"
-                {...field}
-              />
+              <Input aria-label={t("value")} placeholder={t("value")} className="flex-1" {...field} />
             )}
           />
           <Button
@@ -51,7 +43,7 @@ export function SpecsEditor({ control }: SpecsEditorProps) {
             variant="ghost"
             size="sm"
             onClick={() => remove(index)}
-            aria-label="Remove specification"
+            aria-label={t("remove")}
           >
             <Trash2 className="size-4" />
           </Button>
